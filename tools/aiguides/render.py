@@ -13,8 +13,8 @@ GUIDES = None
 def guides():
     global GUIDES
     if GUIDES is None:
-        import claude, chatgpt, git
-        GUIDES = [claude.GUIDE, chatgpt.GUIDE, git.GUIDE]
+        import claude, chatgpt, git, tech101
+        GUIDES = [claude.GUIDE, chatgpt.GUIDE, git.GUIDE, tech101.GUIDE]
     return GUIDES
 
 
@@ -125,7 +125,7 @@ def lesson_inner(g, l, idx, total, site_nav=None):
     s = []
     s.append(f'<div class="g-crumb">{E(g["title"])} &rsaquo; Lesson {idx} of {total} &middot; about {l["minutes"]} minutes</div>')
     s.append(f'<div class="g-kicker">Lesson {idx}</div><h1>{E(l["title"])}</h1><p class="g-lead">{E(l["lead"])}</p>')
-    s.append(f'<div class="g-meta">Checked against official sources in {E(g["checked"])}. Lessons build on each other.</div>')
+    s.append(f'<div class="g-meta">{E(g.get("meta_line", "Checked against official sources in " + g["checked"] + "."))} Lessons build on each other.</div>')
     s.append(f'<div class="g-box"><b>In plain words.</b> {E(l["plain"])}</div>')
     s.append('<h2>Key ideas</h2><div class="g-terms">' + "".join(f"<div><b>{E(t)}</b>{E(d)}</div>" for t, d in l["ideas"]) + "</div>")
     s.append("<h2>How it works</h2>" + _flow(l["flow"]))
@@ -135,7 +135,7 @@ def lesson_inner(g, l, idx, total, site_nav=None):
              + "".join(f"<tr><td>{E(m)}</td><td>{E(f)}</td></tr>" for m, f in l["mistakes"]) + "</tbody></table></div>")
     s.append(f'<h2>Practice</h2><ol class="g-steps">' + "".join(f"<li>{E(p)}</li>" for p in l["practice"]) + "</ol>")
     s.append('<h2>Quick check</h2><div class="g-quiz">' + "".join(f"<details><summary>{E(q)}</summary><p>{a}</p></details>" for q, a in l["quiz"]) + "</div>")
-    s.append('<h2>Go further (official sources)</h2><ul>' + "".join(f'<li><a href="{E(u)}" target="_blank" rel="noopener">{E(t)}</a></li>' for t, u in l["links"]) + "</ul>")
+    s.append(f'<h2>{E(g.get("links_head", "Go further (official sources)"))}</h2><ul>' + "".join(f'<li><a href="{E(u)}" target="_blank" rel="noopener">{E(t)}</a></li>' for t, u in l["links"]) + "</ul>")
     return "".join(s)
 
 
@@ -155,7 +155,7 @@ def hub_body(g):
     cards = "".join(
         f'<a class="g-card" href="{g["id"]}-{l["slug"]}.html"><small>Lesson {i} &middot; about {l["minutes"]} min</small><b>{E(l["title"])}</b><small>{E(l["lead"][:110].rsplit(" ", 1)[0])}…</small></a>'
         for i, l in enumerate(g["lessons"], 1))
-    return (f'<style>{SITE_CSS}</style><div id="gsite"><main class="gw"><div class="g-kicker">Complete guide &middot; checked {E(g["checked"])}</div>'
+    return (f'<style>{SITE_CSS}</style><div id="gsite"><main class="gw"><div class="g-kicker">{E(g.get("hub_kicker", "Complete guide · checked " + g["checked"]))}</div>'
             f'<h1>{E(g["title"])}</h1><p class="g-lead">{E(g["intro"])}</p>'
             f'<p class="g-meta"><a href="{E(g["pdf"])}" download>Download the PDF guide</a> &middot; <a href="{g["id"]}-complete-guide-interactive.html">Open the interactive version</a></p>'
             f'<h2>Lessons</h2><div class="g-grid">{cards}</div>'
@@ -167,7 +167,7 @@ def book_html(g, interactive=False):
     ls = g["lessons"]
     toc = "".join(f'<li><a href="#lesson-{i}">{i}. {E(l["title"])}</a> <span class="g-meta">({l["minutes"]} min)</span></li>' for i, l in enumerate(ls, 1))
     parts = [f'<section class="g-part"><div class="g-kicker">{E(g["subtitle"])}</div><h1>{E(g["title"])}</h1><p class="g-lead">{E(g["intro"])}</p>'
-             f'<div class="g-box"><b>Checked against official sources in {E(g["checked"])}.</b> Menu names and limits can change. Where a feature is plan-dependent, the lesson says so.</div>'
+             + (f'<div class="g-box">{g["book_note"]}</div>' if g.get("book_note") else f'<div class="g-box"><b>Checked against official sources in {E(g["checked"])}.</b> Menu names and limits can change. Where a feature is plan-dependent, the lesson says so.</div>') +
              f'<h2>Contents</h2><ol class="g-toc">{toc}</ol>'
              f'<p class="g-meta">Sources: ' + ", ".join(f'{E(t)} ({E(u)})' for t, u in g["sources"]) + '</p></section>']
     for i, l in enumerate(ls, 1):

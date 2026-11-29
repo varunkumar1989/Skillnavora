@@ -1445,7 +1445,7 @@ import ai_lessons_page as _alp
 import ai_practice_page as _app
 page("ai-master-course.html", "AI Master Course: beginner to AI builder and AI PM · SkillNavora",
      "A six-week AI master course: Python and APIs, RAG, agents and MCP, evaluation and LLMOps, a deployed capstone, then AI product management and interviews. Free handbook PDF.",
-     _amc.body() + _alp.hub_section(), "ai-master-course.html")
+     _amc.body() + _agp.tech101_card() + _alp.hub_section(), "ai-master-course.html")
 for _l in _alp.L.LESSONS:
     _t = _l["title"]
     page(_alp.path(_l), f"{_t} · AI Master Course · SkillNavora", _l["lead"][:155], _alp.lesson_body(_l), "ai-master-course.html")
@@ -1738,6 +1738,8 @@ print("legacy links rewritten:", legacy_links.run(OUT))
 print("artifact links moved into the members library:", _mb.run(OUT))
 
 # Founder profile removed from every page for now (owner request), before the SEO pass reads the pages
+import aiguides_page as _agp2
+print("tech 101 links in PM module 9:", _agp2.link_module9(OUT))
 import no_founder
 print("founder profile removed:", no_founder.run(OUT))
 

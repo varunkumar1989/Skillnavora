@@ -20,6 +20,7 @@ ARTIFACTS = [
     ("PM handbooks", "8v2C1aN7HkPE1g4xTjSEMd", "Module 7: Analytics and Metrics", "Interactive handbook for module 7."),
     ("PM handbooks", "TYRGzQiiB2heA8UthxbkhF", "Module 8: Growth and Monetisation", "Interactive handbook for module 8."),
     ("PM handbooks", "7nVGHVjD72D1CtiuDV264U", "Module 9: Tech for PMs", "Interactive handbook for module 9."),
+    ("PM handbooks", "9vYmVqJUgkxw3kjYGjmE8m", "Tech 101 for PMs: complete session notes", "Requirements, scale, APIs, scaling, load balancing, data, replicas, a ticketing design and AI agents."),
     ("PM handbooks", "Eapbg7p1qQnsj44sU5di6r", "Module 10: LLM and RAG", "Interactive handbook for module 10."),
     ("PM handbooks", "HzNTTHDX2mBESFu3BpniQX", "Module 11: Vibe Coding", "Interactive handbook for module 11."),
     ("PM handbooks", "XJjeLHnBouyE9LnFdHmt2N", "Module 12: Agentic AI", "Interactive handbook for module 12."),
