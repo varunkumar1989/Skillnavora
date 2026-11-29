@@ -1711,3 +1711,7 @@ body:has(.modal.open) .wa,body:has(.modal.open) #askai-tab,body:has(.modal.open)
 /* Fewer floating buttons: the phone number and Refer & earn are in the footer and menus; on phones AI Studio is in the Upskill menu */
 .callfab,.refab{display:none!important}
 @media (max-width:760px){#askai-tab{display:none!important}}
+/* 3D logo in the header: scale with the screen so the header row always fits; on the narrowest phones show the badge only */
+@media (max-width:420px){.top .brand img.lg{height:34px!important}}
+@media (max-width:389px){.top .brand img.lg{height:30px!important}}
+@media (max-width:367px){.top .brand img.lg{height:38px!important;width:36px!important;object-fit:cover;object-position:left center}}

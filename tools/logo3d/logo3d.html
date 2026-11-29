@@ -1,0 +1,174 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+  :root { --navy:#1b1a4a; --purple:#5b36ee; --ink2:#5a5f7d; }
+  html,body { margin:0; width:100vw; height:100vh; overflow:hidden; background:transparent; }
+  body.bg { background: radial-gradient(1200px 700px at 50% 45%, #f3efff 0%, #ffffff 60%); }
+  body.dark.bg { background: radial-gradient(1200px 700px at 50% 45%, #1d1747 0%, #0b0a1f 65%); }
+  body { font-family:"Plus Jakarta Sans", Inter, system-ui, sans-serif; }
+  #gl { position:absolute; inset:0; }
+  #stage { position:absolute; inset:0; pointer-events:none; }
+  #word { position:absolute; font-weight:800; letter-spacing:-0.035em; line-height:1; white-space:nowrap; display:flex; }
+  #word .clip { overflow:hidden; display:flex; padding:.06em 0 .14em; }
+  #word span { display:inline-block; }
+  .a { color:var(--navy); } .b { color:var(--purple); }
+  body.dark .a { color:#ffffff; } body.dark .b { color:#a48bff; }
+  #tag { position:absolute; left:0; right:0; text-align:center; font-weight:600; color:var(--ink2); }
+  body.dark #tag { color:#c9c6e8; }
+  #tag b { color:var(--purple); } body.dark #tag b { color:#a48bff; }
+  #url { position:absolute; left:50%; transform:translateX(-50%); font-weight:700; color:#fff; background:linear-gradient(135deg,#8b6cff,#5b36ee 55%,#3a1aa8); border-radius:999px; letter-spacing:.02em; box-shadow:0 .5em 1.4em rgba(74,40,200,.28); white-space:nowrap; }
+</style>
+<script type="importmap">{ "imports": { "three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/" } }</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="stage"><div id="word"><div class="clip" id="wclip"></div></div><div id="tag">Become a confident, <b>AI&#8209;first</b> professional</div><div id="url">skillnavora.in</div></div>
+<script type="module">
+import * as THREE from 'three';
+import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const q = new URLSearchParams(location.search);
+const MODE = q.get('mode') || 'intro';           // intro | mark | lockup
+if (q.get('bg') === '1') document.body.classList.add('bg');
+if (q.get('theme') === 'dark') document.body.classList.add('dark');
+const NOSHADOW = q.get('shadow') === '0';
+const ANGLE = q.get('angle') ? parseFloat(q.get('angle')) : null;
+const W = innerWidth, H = innerHeight;
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('gl'), antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.92;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+const camera = new THREE.PerspectiveCamera(30, W / H, 1, 2000);
+camera.position.set(0, 0, 260);
+
+// lights: key, rim and a moving sweep light for the shine
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-80, 120, 160); scene.add(key);
+const rim = new THREE.DirectionalLight(0xb9a8ff, 1.6); rim.position.set(140, -40, -60); scene.add(rim);
+const sweep = new THREE.PointLight(0xffffff, 0, 300, 1.4); scene.add(sweep);
+
+// ----- geometry from the real logo SVG (viewBox 0 0 64 64)
+const TILE = 'M32 3.5 A28.5 28.5 0 0 1 60.5 32 A28.5 28.5 0 0 1 32 60.5 H9 A5.5 5.5 0 0 1 3.5 55 V32 A28.5 28.5 0 0 1 32 3.5 Z';
+const S = 'M285 -11Q196 -11 130.5 16.0Q65 43 11 101L124 215Q161 176 203.0 155.5Q245 135 298 135Q343 135 367.5 150.5Q392 166 392 193Q392 218 374.0 234.5Q356 251 326.5 263.5Q297 276 261.5 287.5Q226 299 190.5 315.5Q155 332 125.5 356.0Q96 380 78.0 416.0Q60 452 60 505Q60 573 92.5 621.0Q125 669 183.0 695.0Q241 721 318 721Q395 721 460.0 695.0Q525 669 567 623L453 510Q421 542 388.0 558.0Q355 574 316 574Q279 574 258.0 561.0Q237 548 237 524Q237 500 255.0 485.0Q273 470 302.5 458.5Q332 447 367.5 435.0Q403 423 438.0 407.0Q473 391 502.5 366.0Q532 341 550.0 303.0Q568 265 568 211Q568 105 493.5 47.0Q419 -11 285 -11Z';
+const loader = new SVGLoader();
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="${TILE}"/><g transform="translate(19.34 48.52) scale(0.0437 -0.0437)"><path d="${S}"/></g></svg>`;
+const data = loader.parse(svg);
+const [tileShapes, sShapes] = data.paths.map(p => SVGLoader.createShapes(p));
+
+// gradient for the tile: a canvas texture mapped in UV space (planar)
+function gradTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 256, 256); lg.addColorStop(0, '#8f6cff'); lg.addColorStop(.5, '#5b2fe8'); lg.addColorStop(1, '#2f1592');
+  g.fillStyle = lg; g.fillRect(0, 0, 256, 256); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function planarUV(geo) {
+  geo.computeBoundingBox(); const bb = geo.boundingBox, pos = geo.attributes.position, uv = [];
+  for (let i = 0; i < pos.count; i++) uv.push((pos.getX(i) - bb.min.x) / (bb.max.x - bb.min.x), 1 - (pos.getY(i) - bb.min.y) / (bb.max.y - bb.min.y));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+}
+const tileGeo = new THREE.ExtrudeGeometry(tileShapes, { depth: 7, bevelEnabled: true, bevelThickness: 2.2, bevelSize: 1.6, bevelSegments: 8, curveSegments: 64 });
+planarUV(tileGeo);
+const tileMat = new THREE.MeshPhysicalMaterial({ map: gradTex(), metalness: 0.15, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.4, sheenColor: new THREE.Color(0xc8b8ff) });
+const tile = new THREE.Mesh(tileGeo, tileMat);
+const sGeo = new THREE.ExtrudeGeometry(sShapes, { depth: 3.5, bevelEnabled: true, bevelThickness: 1.1, bevelSize: 0.7, bevelSegments: 6, curveSegments: 32 });
+const sMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0x2a2a30, metalness: 0.18, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05 });
+const sMesh = new THREE.Mesh(sGeo, sMat);
+sMesh.position.z = 7 + 2.2 + 0.2;       // sits on the tile's front face
+// SVG y points down: flip the whole group and centre it
+const mark = new THREE.Group(); mark.add(tile); mark.add(sMesh);
+mark.scale.set(1, -1, 1);
+const holder = new THREE.Group(); holder.add(mark); scene.add(holder);
+const box = new THREE.Box3().setFromObject(mark); const ctr = box.getCenter(new THREE.Vector3());
+mark.position.set(-ctr.x, -ctr.y, -ctr.z);
+// soft contact shadow under the mark
+const shCan = document.createElement('canvas'); shCan.width = shCan.height = 128; const sg = shCan.getContext('2d');
+const rg = sg.createRadialGradient(64, 64, 4, 64, 64, 62); rg.addColorStop(0, 'rgba(40,20,120,.45)'); rg.addColorStop(1, 'rgba(40,20,120,0)'); sg.fillStyle = rg; sg.fillRect(0, 0, 128, 128);
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(90, 22), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shCan), transparent: true, depthWrite: false }));
+shadow.rotation.x = -Math.PI / 2.2; shadow.position.set(0, -42, -10); scene.add(shadow);
+
+// ----- wordmark letters (HTML, brand font)
+const wclip = document.getElementById('wclip'); const letters = [];
+for (const [t, c] of [['Skill', 'a'], ['Navora', 'b']]) for (const ch of t) { const s = document.createElement('span'); s.textContent = ch; s.className = c; wclip.appendChild(s); letters.push(s); }
+const word = document.getElementById('word'), tag = document.getElementById('tag'), url = document.getElementById('url');
+
+// layout: the mark's on-screen size is fixed by camera distance; text sizes follow the frame height
+const base = Math.min(W, H) / 1080;
+const fs = (q.get('fz') ? parseFloat(q.get('fz')) : (MODE === 'lockup' ? 190 : 132)) * base;
+word.style.fontSize = fs + 'px'; tag.style.fontSize = fs * .25 + 'px'; url.style.fontSize = fs * .19 + 'px'; url.style.padding = '.55em 1.25em';
+const markPx = (q.get('mk') ? parseFloat(q.get('mk')) : (MODE === 'mark' ? 0.78 : MODE === 'lockup' ? 0.62 : 0.30)) * H;   // target mark height on screen
+function worldPerPx(z) { const h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - z); return h / H; }
+const markWorld = box.getSize(new THREE.Vector3()).y;
+const markScale = markPx * worldPerPx(0) / markWorld;
+holder.scale.setScalar(markScale);
+
+function layout(slide) {
+  // final lockup: mark on the left, wordmark to the right, both centred as a group
+  const wordW = word.getBoundingClientRect().width, gap = (q.get('gap') ? parseFloat(q.get('gap')) : (MODE === 'lockup' ? 0.07 : 0.05)) * H;
+  const total = markPx * 0.98 + gap + wordW;
+  const left = (W - total) / 2;
+  const markCx = left + markPx * 0.49;
+  const centerShift = (markCx - W / 2) * slide;            // 0 = mark centred alone, 1 = final position
+  holder.position.x = centerShift * worldPerPx(0);
+  const midY = MODE === 'intro' ? H * 0.44 : H / 2;
+  holder.position.y = -(midY - H / 2) * worldPerPx(0);
+  word.style.left = (left + markPx * 0.98 + gap) + 'px';
+  word.style.top = (midY - word.getBoundingClientRect().height / 2) + 'px';
+  tag.style.top = (midY + markPx * 0.62) + 'px';
+  url.style.top = (midY + markPx * 0.62 + fs * .58) + 'px';
+}
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = x => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+window.DURATION = 7.5;
+window.seek = function (t) {
+  if (MODE !== 'intro') {
+    // still image: a flattering three-quarter angle with a fixed highlight
+    holder.rotation.set(-0.08, ANGLE !== null ? ANGLE : (MODE === 'mark' ? -0.42 : -0.32), 0);
+    sweep.intensity = 0; shadow.material.opacity = 0.9;
+    letters.forEach(s => { s.style.transform = 'none'; s.style.opacity = 1; });
+    tag.style.display = url.style.display = 'none';
+    word.style.display = MODE === 'lockup' ? 'flex' : 'none';
+    if (MODE === 'mark') { holder.position.set(0, 0, 0); } else layout(1);
+    shadow.position.x = holder.position.x; shadow.position.y = holder.position.y - 0.56 * markPx * worldPerPx(0);
+    shadow.scale.setScalar(markPx / (0.30 * H));
+    shadow.visible = !NOSHADOW;
+    renderer.render(scene, camera); return;
+  }
+  // 1. fly in from depth with a spin (0.2 to 1.8 s)
+  const fly = eo(prog(t, 0.2, 1.8));
+  holder.position.z = -900 * (1 - fly);
+  holder.rotation.y = (1 - eio(prog(t, 0.2, 2.1))) * Math.PI * 3 - 0.0;
+  holder.rotation.x = (1 - fly) * 0.6;
+  const settle = prog(t, 1.8, 2.6);
+  holder.rotation.y += Math.sin(settle * Math.PI) * 0.12;   // small overshoot wobble
+  // 2. light sweep across the face (2.2 to 3.2 s)
+  const sw = prog(t, 2.2, 3.2);
+  sweep.intensity = sw > 0 && sw < 1 ? 2200 * Math.sin(sw * Math.PI) : 0;
+  sweep.position.set(-90 + 180 * eio(sw), 40 - 30 * sw, 60);
+  // 3. slide left and reveal the wordmark (2.9 to 3.9 s)
+  const slide = eio(prog(t, 2.9, 3.9));
+  layout(slide);
+  holder.rotation.y += -0.28 * slide;                         // end on a gentle three-quarter angle
+  holder.rotation.x += -0.06 * slide;
+  shadow.material.opacity = 0.9 * fly;
+  shadow.position.x = holder.position.x; shadow.position.y = holder.position.y - 42 * markScale / (markScale || 1) * 0 - 0.62 * markPx * worldPerPx(0);
+  letters.forEach((s, i) => { const p = eo(prog(t, 3.35 + i * 0.05, 3.85 + i * 0.05)); s.style.transform = `translateY(${(1 - p) * 110}%)`; s.style.opacity = p; });
+  const tg = eo(prog(t, 4.5, 5.2)); tag.style.opacity = tg; tag.style.transform = `translateY(${(1 - tg) * 20 * base}px)`;
+  const ul = prog(t, 5.0, 5.6); url.style.opacity = eo(ul); url.style.transform = `translateX(-50%) translateY(${(1 - eo(ul)) * 16 * base}px) scale(${0.9 + 0.1 * back(ul)})`;
+  // 4. slow idle turn at the end
+  holder.rotation.y += 0.08 * Math.sin(prog(t, 5.6, 7.5) * Math.PI);
+  renderer.render(scene, camera);
+};
+window.ready = document.fonts.ready.then(() => { seek(MODE === 'intro' ? 0 : 1); return true; });
+</script>
+</body></html>
