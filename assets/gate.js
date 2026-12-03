@@ -3,6 +3,8 @@
    so you can see how many people use your resources. This is a visitor-tracking gate, not security:
    it asks once per browser and remembers the answer. */
 (function () {
+  // PDFs are shared on request (assets/pdf-request.js): loaded first so its click handler runs before this gate's.
+  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=1"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
   const KEY = "sn_access", FILE = /\.(pdf|xlsx|xls|csv|zip|pptx|docx)(?:[?#]|$)/i, DIR = /\/(handbook|classes|brochures|data-handbook)\//i;
   // In-site reader pages (read.html?doc=...pdf) show a document too, so they are gated the same way.
   const READ_DOC = /[?&]doc=[^&]*\.(pdf|xlsx|xls|csv|zip|pptx|docx)(?:&|$)/i;
@@ -122,7 +124,7 @@
     modal = document.createElement("div"); modal.className = "modal"; modal.id = "m-gate"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("aria-labelledby", "gate-h");
     modal.innerHTML = `<div class="mbox gate"><button class="mclose" type="button" data-gate-close aria-label="Close">×</button><div class="in">
       <div class="kicker">Free resources</div><h2 id="gate-h">Get free access</h2><div class="rule"></div>
-      <p>Tell us a little about you, once. Then open every handbook, PDF and practice file on SkillNavora.</p>
+      <p>Tell us a little about you, once. Then open every handbook page, lesson and practice file on SkillNavora. PDFs are shared on request.</p>
       <form id="f-gate" novalidate><div class="gate-res" id="gate-res"></div>
         <label><span class="req">Full name</span><input name="name" autocomplete="name" maxlength="80" placeholder="Your name"></label>
         <label><span class="req">Email</span><input name="email" type="email" autocomplete="email" maxlength="120" placeholder="you@example.com"></label>
@@ -190,7 +192,7 @@
   // Closing the form without giving details sends the visitor back, so the document is not left open.
   if (PAYWALL && /\/read(\.html)?$/.test(location.pathname) && READ_DOC.test(location.search)) {
     const f = fileOf(location.href); if (f) canOpen(f).then(ok => { if (!ok) location.replace(ROOT() + "buy.html?for=" + encodeURIComponent(f)); });
-  } else if (/\/read(\.html)?$/.test(location.pathname) && READ_DOC.test(location.search) && !isAdmin() && !has()) {
+  } else if (/\/read(\.html)?$/.test(location.pathname) && READ_DOC.test(location.search) && !/doc=[^&]*\.pdf(?:&|$)/i.test(location.search) && !isAdmin() && !has()) {
     const label = decodeURIComponent((location.search.match(/doc=([^&]+)/) || [])[1] || "").split("/").pop().replace(/\.pdf$/i, "").replace(/[-_]+/g, " ");
     const fake = { href: location.href, target: "", dataset: {}, textContent: label, getAttribute: () => location.href };
     document.addEventListener("DOMContentLoaded", () => { ask(fake); modal.dataset.readerGate = "1"; });
@@ -216,12 +218,13 @@
   // Pages that hold full class content lock themselves (blurred) until the visitor gives details; admins and returning visitors skip it.
   const lockPage = el => {
     if (has() || el.classList.contains("sn-locked")) return;
+    if (/\/read(\.html)?$/.test(location.pathname) && /doc=[^&]*\.pdf(?:&|$)/i.test(location.search)) return;   // PDFs: assets/pdf-request.js handles these
     const label = el.getAttribute("data-gate-lock") || "this page";
     if (!document.getElementById("sn-lock-css")) { const st = document.createElement("style"); st.id = "sn-lock-css";
       st.textContent = ".sn-locked{filter:blur(7px);pointer-events:none;user-select:none;max-height:75vh;overflow:hidden}.sn-lockbar{position:sticky;top:90px;z-index:60;max-width:560px;margin:24px auto -140px;background:#fff;color:#17142E;border:2px solid var(--brand,#6C4CF5);border-radius:16px;padding:18px 20px;text-align:center;box-shadow:0 18px 50px rgba(30,20,80,.25)}.sn-lockbar p{margin:6px 0 12px;color:#4a5270}"; document.head.appendChild(st); }
     el.classList.add("sn-locked");
     const bar = document.createElement("div"); bar.className = "sn-lockbar"; bar.setAttribute("data-nogate", "");
-    bar.innerHTML = "<b style=\"font-size:18px\">Free access: enter your details to read the classes</b><p>Tell us a little about you once. Then every class, tab and PDF opens.</p><button type=\"button\" class=\"btn btn-primary\">Unlock free access</button>";
+    bar.innerHTML = "<b style=\"font-size:18px\">Free access: enter your details to read the classes</b><p>Tell us a little about you once. Then every class and tab opens. PDFs are shared on request.</p><button type=\"button\" class=\"btn btn-primary\">Unlock free access</button>";
     el.parentNode.insertBefore(bar, el);
     const open = () => { if (!modal) build(); pending = { href: "", blank: false, label }; modal.querySelector("#gate-res").innerHTML = '<div class="gate-chip">Opening: <b></b></div>'; modal.querySelector(".gate-chip b").textContent = label; modal.classList.add("open"); setTimeout(() => modal.querySelector("input[name=name]").focus(), 30); };
     bar.querySelector("button").addEventListener("click", open);

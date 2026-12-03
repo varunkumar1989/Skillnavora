@@ -345,9 +345,9 @@ WORKSHOPS_S = sec("Free live workshops", "Learn live, for free", "Short, hands-o
   '<div class="grid g3">' + "".join(f'<div class="card wshop"><span class="live">● Live online</span><h3>{E(n)}</h3><p>{E(d)}</p><div class="fmeta"><span>Free</span><span>{E(dur)}</span></div><div class="wacts"><a class="btn btn-primary btn-sm" href="events.html">See dates</a><a class="btn btn-line btn-sm" data-wa="Hi SkillNavora, please notify me about the free workshop: {E(n)}" href="#">Notify me</a></div></div>' for n, d, dur in WORKSHOPS) + '</div>', cls="tint", sid="workshops")
 
 OFFERS_S = """<section id="offers" class="offers-s"><div class="wrap"><div class="offers">
-  <div class="disc"><div class="kicker">Scholarships</div><h2 class="sec-h">Scholarships for <span class="g">eligible candidates</span></h2><p class="meta" style="margin:-4px 0 0">Talk to a counsellor to check what you're eligible for.</p>
+  <div class="disc"><div class="kicker">Launch offer</div><h2 class="sec-h">Free for the <span class="g">first 100 learners</span></h2><p class="meta" style="margin:-4px 0 0">₹0 / $0 for every programme when you enrol by 27 January 2027.</p>
     <div class="dgrid2" id="offer-list"></div><p class="meta" id="offer-note" style="margin:14px 0 0"></p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary btn-sm" data-counsel href="#counselling">Check my eligibility →</a><a class="btn btn-line btn-sm" data-wa="Hi SkillNavora, I'd like to know about the scholarship." href="#">Ask on WhatsApp</a></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary btn-sm" href="{R}apply.html">Apply for a free seat →</a><a class="btn btn-line btn-sm" data-wa="Hi SkillNavora, I'd like a free seat (first 100 learners)." href="#">Ask on WhatsApp</a></div></div>
 </div></div></section>"""
 SKILLS_MARQUEE = ["Product strategy", "Product discovery", "Prioritisation", "Product analytics", "SQL", "Experimentation", "Generative AI", "Prompt engineering", "PRD writing", "Stakeholder management", "Roadmapping", "Data storytelling", "Customer research", "Metrics and OKRs", "AI tools", "Go-to-market"]
 COMPANIES = SKILLS_MARQUEE
@@ -1229,7 +1229,7 @@ apply = f"""<div class="apply-wrap"><div class="wrap">
       <p class="meta center" style="margin:0">By applying you agree to our <a href="terms.html">terms</a> and <a href="privacy.html">privacy policy</a>. We'll never share your details.</p>
     </form>
     <div id="apply-done" class="done-box" hidden><div class="big">🎉</div><h2 class="sec-h" style="font-size:26px">Application received!</h2>
-      <p class="meta">Thank you. A counsellor will call you soon to understand your goals and share the next steps, the schedule and scholarship options.</p>
+      <p class="meta">Thank you. A counsellor will call you soon to understand your goals and share the next steps, the schedule and how to claim a free seat.</p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px"><a class="btn btn-primary" data-pay href="#" target="_blank" rel="noopener" hidden>Reserve your seat (pay now) →</a><a class="btn btn-line" data-wa2 href="#" target="_blank" rel="noopener">Message us on WhatsApp</a><a class="btn btn-line" href="quiz.html">Try a free quiz</a></div></div>
   </div>
 </div></div>"""

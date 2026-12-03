@@ -100,10 +100,13 @@
   /* ---- Countdown ---- */
   const left = d => { const ms = new Date(d) - Date.now(); if (!(ms > 0)) return null; const s = Math.floor(ms / 1000);
     return Math.floor(s / 86400) + "d : " + Math.floor(s % 86400 / 3600) + "h : " + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + "m : " + String(s % 60).padStart(2, "0") + "s"; };
+  // Free launch offer: a programme whose fee is "$0" / "₹0" shows as free for the first 100 learners.
+  const FREE_NOTE = "first 100 learners, till 27 January 2027";
+  const isFree = c => /^\D*0$/.test(String(c.feeINR || c.fee || "").replace(/[\s,]/g, "")) && !!(c.feeINR || c.fee);
   // Fee strip on the learning pages of paid programmes: fee, next cohort and a link to the programme page.
   document.querySelectorAll("[data-fee-course]").forEach(el => {
     const c = C.find(x => x.id === el.dataset.feeCourse); if (!c) return;
-    const fee = c.feeINR ? `${esc(c.feeINR)}${c.fee ? " (about " + esc(c.fee) + ")" : ""}` : (c.fee ? esc(c.fee) : "shared when enrolment opens");
+    const fee = isFree(c) ? `Free (₹0 / $0) for the ${FREE_NOTE}` : c.feeINR ? `${esc(c.feeINR)}${c.fee ? " (about " + esc(c.fee) + ")" : ""}` : (c.fee ? esc(c.fee) : "shared when enrolment opens");
     el.innerHTML = `<span><b>Fee:</b> ${fee}</span><span><b>Next cohort:</b> ${esc(c.start || "dates announced soon")}</span>`
       + `<a href="${R}${esc(c.page)}">Programme details and how to apply →</a>`;
     el.hidden = false;
@@ -111,6 +114,7 @@
   // Fee text: rupees first, then the approximate USD price. A struck-through earlier price shows only if one is set
   // in config.js (use it only for a price you have actually charged).
   function feeHtml(c) {
+    if (isFree(c)) return `<b>Free</b> · ₹0 / $0 for the ${FREE_NOTE}`;
     const main = c.feeINR ? `${esc(c.feeINR)}${c.fee ? " (about " + esc(c.fee) + ")" : ""}` : esc(c.fee);
     const was = (c.feeWasINR || c.feeWas) ? `<s>${esc(c.feeWasINR || c.feeWas)}</s> ` : "";
     return was + `<b>${main}</b>`;
@@ -216,9 +220,9 @@
     set("p-curriculum", (P.curriculum || []).map((m, i) => `<details class="mod"${i === 0 ? " open" : ""}><summary><span class="n">${String(i + 1).padStart(2, "0")}</span><span>${esc(m.title)}</span></summary><ul>${(m.topics || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>`).join(""));
     set("p-projects", (P.projects || []).map((x, i) => `<div class="card"><div class="ico${i % 2 ? " g" : ""}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z"/></svg></div><h3>${esc(x)}</h3></div>`).join(""));
     if ($("p-cover")) $("p-cover").innerHTML = SNcover(C.indexOf(P), P.name, P.badge);
-    set("p-glance", [["Duration", P.duration], ["Format", P.format], ["Time needed", P.effort], ["Fee", (P.feeINR || P.fee) && ((P.feeINR || P.fee) + (P.feeINR && P.fee ? " (about " + P.fee + ")" : ""))], ["Next cohort", P.start || "Dates announced soon"]]
+    set("p-glance", [["Duration", P.duration], ["Format", P.format], ["Time needed", P.effort], ["Fee", isFree(P) ? "Free (₹0 / $0), " + FREE_NOTE : (P.feeINR || P.fee) && ((P.feeINR || P.fee) + (P.feeINR && P.fee ? " (about " + P.fee + ")" : ""))], ["Next cohort", P.start || "Dates announced soon"]]
       .filter(x => x[1]).map(([k, v]) => `<li><small>${esc(k)}</small><b>${esc(v)}</b></li>`).join(""));
-    set("p-price", ((P.feeINR || P.fee) ? ((P.feeWasINR || P.feeWas) ? `<s>${esc(P.feeWasINR || P.feeWas)}</s> ` : "") + esc(P.feeINR || P.fee) : "Fees on request") + (P.feeINR && P.fee ? `<small class="inr">about ${esc(P.fee)} · EMI options available</small>` : ""));
+    if (isFree(P)) set("p-price", `Free <small class="inr">₹0 / $0 · ${FREE_NOTE}</small>`); else set("p-price", ((P.feeINR || P.fee) ? ((P.feeWasINR || P.feeWas) ? `<s>${esc(P.feeWasINR || P.feeWas)}</s> ` : "") + esc(P.feeINR || P.fee) : "Fees on request") + (P.feeINR && P.fee ? `<small class="inr">about ${esc(P.fee)} · EMI options available</small>` : ""));
     if (P.earlyBird && $("p-early")) { $("p-early").textContent = "🎉 " + P.earlyBird; $("p-early").hidden = false; }
     set("p-feenote", esc(P.feeNote || (P.fee ? "Talk to a counsellor about payment options." : "Fees are shared when enrolment opens. Talk to a counsellor for details.")));
     set("p-schedule", [["Cohort", P.cohort || "Next cohort"], ["Starts", P.start || "Dates announced soon"], ["Duration", P.duration], ["Format", P.format], ["Time needed", P.effort]].map(([k, v]) => `<li><span class="meta" style="min-width:110px;display:inline-block">${k}</span> <b>${esc(v || "—")}</b></li>`).join(""));

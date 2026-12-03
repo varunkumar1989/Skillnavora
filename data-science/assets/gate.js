@@ -3,6 +3,8 @@
    Visitors who already filled the form on skillnavora.in arrive with ?sn=1 and are not asked again.
    This is visitor tracking, not security: files stay reachable by direct link. */
 (function () {
+  // PDFs are shared on request (assets/pdf-request.js): loaded first so its click handler runs before this gate's.
+  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=1"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
   const KEY = "sn_access", API = "https://www.skillnavora.in/api/lead";
   // Phone check (same rules as the main site's SNphone and the server): country code + the right number of digits.
   const PHONE_RULES = { "91": [/^[6-9]\d{9}$/, 10, "a 10-digit Indian mobile number starting with 6, 7, 8 or 9"], "971": [/^5\d{8}$/, 9, "a 9-digit UAE mobile number starting with 5"],
@@ -112,7 +114,7 @@
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     modal = document.createElement("div"); modal.className = "sg-m"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
     modal.innerHTML = `<div class="sg-b"><button class="x" type="button" aria-label="Close">×</button><h2>Get free access</h2>
-      <p>Share your details once to open every PDF, workbook and dataset in the SkillNavora handbook.</p><div class="chip" id="sg-res"></div>
+      <p>Share your details once to open every lesson, workbook and dataset in the SkillNavora handbook. PDFs are shared on request.</p><div class="chip" id="sg-res"></div>
       <form novalidate><label>Full name</label><input name="name" autocomplete="name" maxlength="80">
       <label>Email</label><input name="email" type="email" autocomplete="email" maxlength="120">
       <label>Phone</label><div class="row"><select name="cc"><option>+91</option><option>+971</option><option>+1</option><option>+44</option><option>+65</option><option>+61</option></select><input name="phone" inputmode="tel" maxlength="15"></div>
@@ -175,7 +177,7 @@
     st.textContent = "#sn-lockov{position:fixed;inset:0;z-index:9990;background:rgba(10,12,30,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:16px}#sn-lockov .c{background:#fff;color:#17142E;border-radius:16px;padding:22px 24px;max-width:460px;text-align:center;font:15px/1.5 system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.3)}#sn-lockov h2{margin:0 0 6px;font-size:20px;color:#17142E}#sn-lockov p{margin:0 0 14px;color:#55607a}#sn-lockov button{border:0;border-radius:10px;background:#5b4ee8;color:#fff;font:700 15px system-ui,sans-serif;padding:11px 20px;cursor:pointer}";
     document.head.appendChild(st);
     const ov = document.createElement("div"); ov.id = "sn-lockov";
-    ov.innerHTML = '<div class="c"><h2>Free access: enter your details to read this</h2><p>Tell us a little about you once. Then every lesson, class, tab and PDF opens.</p><button type="button">Unlock free access</button></div>';
+    ov.innerHTML = '<div class="c"><h2>Free access: enter your details to read this</h2><p>Tell us a little about you once. Then every lesson, class and tab opens. PDFs are shared on request.</p><button type="button">Unlock free access</button></div>';
     document.body.appendChild(ov); document.documentElement.style.overflow = "hidden";
     const open = () => { if (!modal) build(); pending = { href: "", label }; modal.querySelector("#sg-res").textContent = "Opening: " + label; modal.classList.add("open"); setTimeout(() => modal.querySelector("input[name=name]").focus(), 30); };
     ov.querySelector("button").addEventListener("click", open);

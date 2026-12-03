@@ -23,9 +23,11 @@ page = {"ai-pm": f"{BASE}/program/ai-product-management.html", "ai-de": f"{BASE}
 short = {"ai-pm": "AI PM|product management|AI product manager|PM course", "ai-de": "data engineer|data engineering|AI data",
          "genai-launchpad": "GenAI|genai launchpad|generative AI|AI launchpad"}
 
+FREE = "free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027"
+fee_of = lambda c: FREE if str(c.get("fee", "")).strip() in ("$0", "0") else f"{c['fee']} (about {c['feeINR']} in INR)"
 # All fees at once, for "what is the fee?" without a programme name (placed first so it wins ties)
 add("Fees", "fee,fees,price,cost,how much,pricing,charges", "What are the fees for the programmes?",
-    "Here are our programme fees: " + " ".join(f"{c['name']}: {c['fee']} (about {c['feeINR']})." for c in cfg["COURSES"]) + " Which one are you interested in? I can share what it includes.",
+    "Here are our programme fees: " + " ".join(f"{c['name']}: {fee_of(c)}." for c in cfg["COURSES"]) + " Seats are limited, so apply early. Which one are you interested in? I can share what it includes.",
     f"{BASE}/programs.html", "CONFIRM: fee and INR amount before each cohort")
 
 # Who each programme is for ("is this right for me?")
@@ -41,7 +43,7 @@ for c in cfg["COURSES"]:
     k, u = c["id"], page.get(c["id"], BASE)
     n = c["name"]
     add("Fees", f"fee,fees,price,cost,how much,rupees,dollars,{short[k]}", f"What is the fee for {n}?",
-        f"{n} costs {c['fee']} (about {c['feeINR']} in INR) as listed on the website. {c['feeNote']}", u, "CONFIRM: fee and INR amount before each cohort" if k == "ai-pm" else "")
+        f"{n} is {fee_of(c)}, as listed on the website. {c['feeNote']}", u, "CONFIRM: fee and INR amount before each cohort" if k == "ai-pm" else "")
     add("Programme", f"duration,how long,weeks,{short[k]}", f"How long is the {n} programme?",
         f"{n} runs for {c['duration']}. Format: {c['format']}.", u)
     add("Programme", f"learn,syllabus,curriculum,what will I learn,{short[k]}", f"What will I learn in {n}?",
@@ -70,7 +72,7 @@ for k, n, kw, desc, path, usd, inr in OTHER:
         f"{desc} The full course outline and free lessons are on its page.", u)
     if usd:
         add("Fees", f"fee,fees,price,cost,how much,{kw}", f"What is the fee for {n}?",
-            f"{n} costs {usd} (about {inr} in INR).", u, "CONFIRM: owner-quoted fee, not shown on the website")
+            f"{n}: fees are not listed on the website. A counsellor can confirm whether the free offer for the first 100 learners (till 27 January 2027) applies.", u, "CONFIRM: owner to confirm fee or free offer for this course")
 
 add("Programme", "courses,programs,programmes,what courses,which courses,all courses,course list,list of courses,what do you teach,options",
     "Which courses does SkillNavora offer?",
@@ -85,7 +87,7 @@ for c in cfg["COURSES"]:
     n = c["name"]
     add("Overview", f"offer,offers,offering,what does,what do i get,overview,benefit,what is in,{short[k]}",
         f"What does the {n} programme offer?",
-        f"{n}: {c['tagline']}. Duration {c['duration']}, {c['format'].lower()}. Fee {c['fee']} (about {c['feeINR']} in INR), which includes {c['feeNote'].replace('Includes ', '').rstrip('.')}. Highlights: {'; '.join(c['highlights'])}.", u)
+        f"{n}: {c['tagline']}. Duration {c['duration']}, {c['format'].lower()}. Fee: {fee_of(c)}. {c['feeNote']}. Highlights: {'; '.join(c['highlights'])}.", u)
 add("Overview", "about skillnavora,what is skillnavora,who are you,what do you offer,overview", "What does SkillNavora offer?",
     f"{cfg['SITE']['name']} runs live, AI-first programmes in product management, data engineering and generative AI, with recordings, hands-on projects, capstones, mock tests and career guidance (not job placement). Several free resources are also available: lessons, PDFs, practice tests and free workshops.", BASE)
 add("Instructors", "instructor,instructors,teacher,teachers,trainer,faculty,mentor,mentors,who teaches,who will teach",

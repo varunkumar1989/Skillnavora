@@ -4,7 +4,7 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,pricing,charges",
   "question": "What are the fees for the programmes?",
-  "answer": "Here are our programme fees: AI-First Product Management: $999 (about ₹99,999). AI-First Data Engineer: $899 (about ₹89,999). GenAI Launchpad: $799 (about ₹79,999). Which one are you interested in? I can share what it includes.",
+  "answer": "Here are our programme fees: AI-First Product Management: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. AI-First Data Engineer: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. GenAI Launchpad: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. Seats are limited, so apply early. Which one are you interested in? I can share what it includes.",
   "link": "https://www.skillnavora.in/programs.html",
   "confirm": "CONFIRM: fee and INR amount before each cohort"
  },
@@ -31,7 +31,7 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,rupees,dollars,AI PM|product management|AI product manager|PM course",
   "question": "What is the fee for AI-First Product Management?",
-  "answer": "AI-First Product Management costs $999 (about ₹99,999 in INR) as listed on the website. Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
+  "answer": "AI-First Product Management is free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027, as listed on the website. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
   "link": "https://www.skillnavora.in/program/ai-product-management.html",
   "confirm": "CONFIRM: fee and INR amount before each cohort"
  },
@@ -58,7 +58,7 @@
   "topic": "Fees",
   "keywords": "included,what is included,fee includes,AI PM|product management|AI product manager|PM course",
   "question": "What is included in the AI-First Product Management fee?",
-  "answer": "Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
+  "answer": "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
   "link": "https://www.skillnavora.in/program/ai-product-management.html",
   "confirm": ""
  },
@@ -76,7 +76,7 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,rupees,dollars,data engineer|data engineering|AI data",
   "question": "What is the fee for AI-First Data Engineer?",
-  "answer": "AI-First Data Engineer costs $899 (about ₹89,999 in INR) as listed on the website. Includes live classes, real-world projects, capstone, mock interviews and career guidance.",
+  "answer": "AI-First Data Engineer is free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027, as listed on the website. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world projects, capstone, mock interviews and career guidance.",
   "link": "https://www.skillnavora.in/program/ai-data-engineering.html",
   "confirm": ""
  },
@@ -103,7 +103,7 @@
   "topic": "Fees",
   "keywords": "included,what is included,fee includes,data engineer|data engineering|AI data",
   "question": "What is included in the AI-First Data Engineer fee?",
-  "answer": "Includes live classes, real-world projects, capstone, mock interviews and career guidance.",
+  "answer": "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world projects, capstone, mock interviews and career guidance.",
   "link": "https://www.skillnavora.in/program/ai-data-engineering.html",
   "confirm": ""
  },
@@ -121,7 +121,7 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,rupees,dollars,GenAI|genai launchpad|generative AI|AI launchpad",
   "question": "What is the fee for GenAI Launchpad?",
-  "answer": "GenAI Launchpad costs $799 (about ₹79,999 in INR) as listed on the website. Includes live classes, hands-on projects, a capstone and demo day.",
+  "answer": "GenAI Launchpad is free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027, as listed on the website. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, hands-on projects, a capstone and demo day.",
   "link": "https://www.skillnavora.in/program/genai-launchpad.html",
   "confirm": ""
  },
@@ -148,7 +148,7 @@
   "topic": "Fees",
   "keywords": "included,what is included,fee includes,GenAI|genai launchpad|generative AI|AI launchpad",
   "question": "What is included in the GenAI Launchpad fee?",
-  "answer": "Includes live classes, hands-on projects, a capstone and demo day.",
+  "answer": "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, hands-on projects, a capstone and demo day.",
   "link": "https://www.skillnavora.in/program/genai-launchpad.html",
   "confirm": ""
  },
@@ -175,9 +175,9 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,sfmc,salesforce,marketing cloud,email studio,journey builder",
   "question": "What is the fee for Salesforce Marketing Cloud (SFMC)?",
-  "answer": "Salesforce Marketing Cloud (SFMC) costs $699 (about ₹69,999 in INR).",
+  "answer": "Salesforce Marketing Cloud (SFMC): fees are not listed on the website. A counsellor can confirm whether the free offer for the first 100 learners (till 27 January 2027) applies.",
   "link": "https://www.skillnavora.in/guides/sfmc.html",
-  "confirm": "CONFIRM: owner-quoted fee, not shown on the website"
+  "confirm": "CONFIRM: owner to confirm fee or free offer for this course"
  },
  {
   "id": 21,
@@ -193,9 +193,9 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,digital marketing,seo,ads,social media marketing,email marketing,google ads,meta ads",
   "question": "What is the fee for Digital Marketing?",
-  "answer": "Digital Marketing costs $599 (about ₹59,999 in INR).",
+  "answer": "Digital Marketing: fees are not listed on the website. A counsellor can confirm whether the free offer for the first 100 learners (till 27 January 2027) applies.",
   "link": "https://www.skillnavora.in/guides/digital-marketing.html",
-  "confirm": "CONFIRM: owner-quoted fee, not shown on the website"
+  "confirm": "CONFIRM: owner to confirm fee or free offer for this course"
  },
  {
   "id": 23,
@@ -220,9 +220,9 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,fde,forward deployed,forward deployed engineer,solutions engineer,ai deployment",
   "question": "What is the fee for Forward Deployed Engineer (FDE)?",
-  "answer": "Forward Deployed Engineer (FDE) costs $1,099 (about ₹1,09,999 in INR).",
+  "answer": "Forward Deployed Engineer (FDE): fees are not listed on the website. A counsellor can confirm whether the free offer for the first 100 learners (till 27 January 2027) applies.",
   "link": "https://www.skillnavora.in/guides/fde.html",
-  "confirm": "CONFIRM: owner-quoted fee, not shown on the website"
+  "confirm": "CONFIRM: owner to confirm fee or free offer for this course"
  },
  {
   "id": 26,
@@ -238,9 +238,9 @@
   "topic": "Fees",
   "keywords": "fee,fees,price,cost,how much,public speaking,speaking,communication,presentation,confidence,stage fear",
   "question": "What is the fee for Public Speaking?",
-  "answer": "Public Speaking costs $499 (about ₹50,000 in INR).",
+  "answer": "Public Speaking: fees are not listed on the website. A counsellor can confirm whether the free offer for the first 100 learners (till 27 January 2027) applies.",
   "link": "https://www.skillnavora.in/guides/public-speaking.html",
-  "confirm": "CONFIRM: owner-quoted fee, not shown on the website"
+  "confirm": "CONFIRM: owner to confirm fee or free offer for this course"
  },
  {
   "id": 28,
@@ -256,7 +256,7 @@
   "topic": "Overview",
   "keywords": "offer,offers,offering,what does,what do i get,overview,benefit,what is in,AI PM|product management|AI product manager|PM course",
   "question": "What does the AI-First Product Management programme offer?",
-  "answer": "AI-First Product Management: The end-to-end program to become a confident, skilled AI product manager. Duration 16 weeks, live online classes with recordings. Fee $999 (about ₹99,999 in INR), which includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance. Highlights: Real-world case studies; Capstone project; Mock tests and interviews; 1:1 mentoring and mock interviews.",
+  "answer": "AI-First Product Management: The end-to-end program to become a confident, skilled AI product manager. Duration 16 weeks, live online classes with recordings. Fee: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.. Highlights: Real-world case studies; Capstone project; Mock tests and interviews; 1:1 mentoring and mock interviews.",
   "link": "https://www.skillnavora.in/program/ai-product-management.html",
   "confirm": ""
  },
@@ -265,7 +265,7 @@
   "topic": "Overview",
   "keywords": "offer,offers,offering,what does,what do i get,overview,benefit,what is in,data engineer|data engineering|AI data",
   "question": "What does the AI-First Data Engineer programme offer?",
-  "answer": "AI-First Data Engineer: Build reliable data pipelines and the data foundation for AI. Duration 16 weeks, live online classes with recordings. Fee $899 (about ₹89,999 in INR), which includes live classes, real-world projects, capstone, mock interviews and career guidance. Highlights: Real-world projects; Capstone project; Mock interviews; Career guidance.",
+  "answer": "AI-First Data Engineer: Build reliable data pipelines and the data foundation for AI. Duration 16 weeks, live online classes with recordings. Fee: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world projects, capstone, mock interviews and career guidance.. Highlights: Real-world projects; Capstone project; Mock interviews; Career guidance.",
   "link": "https://www.skillnavora.in/program/ai-data-engineering.html",
   "confirm": ""
  },
@@ -274,7 +274,7 @@
   "topic": "Overview",
   "keywords": "offer,offers,offering,what does,what do i get,overview,benefit,what is in,GenAI|genai launchpad|generative AI|AI launchpad",
   "question": "What does the GenAI Launchpad programme offer?",
-  "answer": "GenAI Launchpad: Go from AI-curious to AI-confident, with no coding needed. Duration 8 weeks, live online classes with recordings. Fee $799 (about ₹79,999 in INR), which includes live classes, hands-on projects, a capstone and demo day. Highlights: Hands-on projects; No coding needed; Capstone and demo day; Certificate.",
+  "answer": "GenAI Launchpad: Go from AI-curious to AI-confident, with no coding needed. Duration 8 weeks, live online classes with recordings. Fee: free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, hands-on projects, a capstone and demo day.. Highlights: Hands-on projects; No coding needed; Capstone and demo day; Certificate.",
   "link": "https://www.skillnavora.in/program/genai-launchpad.html",
   "confirm": ""
  },
@@ -309,26 +309,26 @@
   "id": 35,
   "topic": "Offers",
   "keywords": "scholarship,discount,offer,student,concession,reduced fee,free seat",
-  "question": "Is there a merit scholarship?",
-  "answer": "Merit scholarship: For eligible candidates who do well in the SkillNavora scholarship test and interview. Limited seats every cohort. (Up to 100%).",
+  "question": "Is there a free for the first 100?",
+  "answer": "Free for the first 100: Every programme is free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027. (₹0).",
   "link": "https://www.skillnavora.in/programs.html",
-  "confirm": "CONFIRM: owner must confirm eligibility and seat limits"
+  "confirm": ""
  },
  {
   "id": 36,
   "topic": "Offers",
   "keywords": "scholarship,discount,offer,student,concession,reduced fee,free seat",
-  "question": "Is there a students and freshers?",
-  "answer": "Students and freshers: Special pricing for college students and recent graduates, with a valid student or graduation ID. (Students).",
+  "question": "Is there a seats are limited?",
+  "answer": "Seats are limited: Seats are given in the order applications are confirmed. Apply early to keep your place. (100).",
   "link": "https://www.skillnavora.in/programs.html",
-  "confirm": ""
+  "confirm": "CONFIRM: owner must confirm eligibility and seat limits"
  },
  {
   "id": 37,
   "topic": "Offers",
   "keywords": "scholarship,discount,offer,student,concession,reduced fee,free seat",
-  "question": "Is there a flexible payment plans?",
-  "answer": "Flexible payment plans: Pay the fee in easy monthly instalments, with plans for every cohort. (EMI).",
+  "question": "Is there a offer ends 27 january 2027?",
+  "answer": "Offer ends 27 January 2027: Enrol by 27 January 2027 to join free. A counsellor confirms your seat after you apply. (27 Jan).",
   "link": "https://www.skillnavora.in/programs.html",
   "confirm": ""
  },
@@ -544,7 +544,7 @@
   "topic": "FAQ",
   "keywords": "fees,what are the fees?",
   "question": "What are the fees?",
-  "answer": "AI-First Product Management is ₹99,999 (about $999), AI-First Data Engineer is ₹89,999 (about $899) and GenAI Launchpad is ₹79,999 (about $799). Scholarships are available for eligible candidates. Talk to a counsellor for payment options.",
+  "answer": "All programmes (AI-First Product Management, AI-First Data Engineer and GenAI Launchpad) are free, ₹0 / $0, for the first 100 learners who enrol by 27 January 2027. Seats are limited, so apply early. Talk to a counsellor if you have questions.",
   "link": "https://www.skillnavora.in/programs.html",
   "confirm": ""
  },

@@ -11,6 +11,7 @@ import { classify, allowed } from "../assets/paywall-core.js";
 import catalog from "../assets/products.json";
 
 const MEMBERS = /^\/members(\.html)?$/;
+const PDF_FILE = /\.pdf$/i;
 const PROTECTED = /\.(pdf|xlsx|xls|csv|zip|pptx|docx|ipynb)$/i;
 
 // Tells the page's script (assets/gate.js) that the paywall is on, so it checks access before opening a file
@@ -48,6 +49,22 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   if (isPrivate(url.pathname)) return notFound(env, url);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/assets/")) return next();
+
+  // PDFs are shared on request (always on, whatever PAYWALL says). Admins and emails the owner approved in the admin
+  // panel open them; everyone else goes to the reader page, where assets/pdf-request.js shows the request form and
+  // saves a "resource" lead so the owner can send the PDF by hand. Fails closed without PDF_SECRET.
+  if (PDF_FILE.test(url.pathname)) {
+    const pass = await passFrom(request, env);
+    const info = classify(url.pathname, catalog);   // buyers keep the files their purchase covers
+    const bought = pass && info.kind !== "open" && allowed(info, { admin: false, products: pass.p || [] });
+    if (pass && (pass.a || (pass.p || []).includes("all-access") || bought)) {
+      const res = await next(); const out = new Response(res.body, res); out.headers.set("cache-control", "private, no-store"); return out;
+    }
+    const dest = new URL("/read.html", url);
+    let doc = url.pathname; try { doc = decodeURIComponent(doc); } catch {}
+    dest.searchParams.set("doc", doc.replace(/^\/+/, ""));
+    return new Response(null, { status: 302, headers: { location: dest.toString(), "cache-control": "no-store" } });
+  }
 
   // Members library: always locked (whatever the PAYWALL setting). Admins, emails the owner approved and all-access
   // buyers get in; everyone else is asked to sign in and request access. Fails closed without PDF_SECRET.

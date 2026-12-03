@@ -27,7 +27,7 @@ const SITE = {
   // Free key from web3forms.com so form submissions also reach your inbox by email.
   web3formsKey: "",
   // Small banner above the home page headline. "" hides it.
-  announcement: "Inaugural cohort · Scholarships for eligible candidates",
+  announcement: "Free for the first 100 learners · ₹0 / $0 till 27 January 2027",
   announcementLink: "program/ai-product-management.html",
   // Show the "Not sure if this is for you?" pop-up after this many minutes on the site. 0 turns it off.
   popupMinutes: 5,
@@ -37,10 +37,10 @@ const SITE = {
 
 /* ---- Top announcement bar (all public pages). text "" hides it. ---- */
 const TOPBAR = {
-  text: "Learn AI-first Product Management. Applications open for the inaugural cohort",
+  text: "Free for the first 100 learners: ₹0 / $0 for all programmes till 27 January 2027",
   cta: "Apply now",
   link: "apply.html?program=ai-pm",
-  tag: "Scholarships available"
+  tag: "Free · first 100 seats"
 };
 
 /* ---- Student and admin logins (Supabase) ------------------------------
@@ -78,7 +78,7 @@ const COURSES = [
     tagline: "The end-to-end program to become a confident, skilled AI product manager",
     badge: "Flagship",
     cohort: "Inaugural cohort", start: "", deadline: "",
-    fee: "$999", feeINR: "₹99,999", feeWas: "", feeWasINR: "", feeNote: "Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
+    fee: "$0", feeINR: "₹0", feeWas: "", feeWasINR: "", feeNote: "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world case studies, capstone, mock tests, 1:1 mentorship and career guidance.",
     earlyBird: "",
     pay: "",
     duration: "16 weeks", format: "Live online classes with recordings", effort: "8–10 hours a week",
@@ -137,7 +137,7 @@ const COURSES = [
     short: "Learn SQL, Python, data modelling, pipelines, Spark, Airflow and the cloud, then build the data and AI pipelines that power modern products.",
     tagline: "Build reliable data pipelines and the data foundation for AI",
     badge: "Flagship",
-    cohort: "", start: "", deadline: "", fee: "$899", feeINR: "₹89,999", feeWas: "", feeWasINR: "", feeNote: "Includes live classes, real-world projects, capstone, mock interviews and career guidance.", earlyBird: "", pay: "",
+    cohort: "", start: "", deadline: "", fee: "$0", feeINR: "₹0", feeWas: "", feeWasINR: "", feeNote: "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, real-world projects, capstone, mock interviews and career guidance.", earlyBird: "", pay: "",
     duration: "16 weeks", format: "Live online classes with recordings", effort: "10–12 hours a week",
     highlights: ["Real-world projects", "Capstone project", "Mock interviews", "Career guidance"],
     outcomes: ["Write advanced SQL and production-quality Python for data", "Design data models and warehouses (star schema, lakehouse)",
@@ -177,7 +177,7 @@ const COURSES = [
     short: "A beginner-friendly program to use generative AI at work: prompting, AI assistants, no-code apps, automations, chatbots and voice agents.",
     tagline: "Go from AI-curious to AI-confident, with no coding needed",
     badge: "Beginner friendly",
-    cohort: "", start: "", deadline: "", fee: "$799", feeINR: "₹79,999", feeWas: "", feeWasINR: "", feeNote: "Includes live classes, hands-on projects, a capstone and demo day.", earlyBird: "", pay: "",
+    cohort: "", start: "", deadline: "", fee: "$0", feeINR: "₹0", feeWas: "", feeWasINR: "", feeNote: "Free for the first 100 learners who enrol by 27 January 2027. Includes live classes, hands-on projects, a capstone and demo day.", earlyBird: "", pay: "",
     duration: "8 weeks", format: "Live online classes with recordings", effort: "5–6 hours a week",
     highlights: ["Hands-on projects", "No coding needed", "Capstone and demo day", "Certificate"],
     outcomes: ["Write prompts that get reliable results", "Use Claude daily for writing, research and analysis",
@@ -290,7 +290,7 @@ const FAQS = [
   { c: "Program", q: "Which tools will I learn?", a: "Delivery tools like Jira, Confluence, Asana and Notion; design tools like Figma and Miro; analytics like Mixpanel, Amplitude, GA4 and SQL; and AI tools including Claude, Claude Code, ChatGPT, Gemini, Lovable and n8n." },
   { c: "Program", q: "Can I ask instructors and mentors questions directly?", a: "Yes, during live classes, in 1:1 mentorship, and through the LMS." },
   { c: "Schedule", q: "What are the timings and schedule?", a: "Live classes run on weekends. Exact timings are shared before each cohort starts; talk to a counsellor for the current schedule." },
-  { c: "Fees", q: "What are the fees?", a: "AI-First Product Management is ₹99,999 (about $999), AI-First Data Engineer is ₹89,999 (about $899) and GenAI Launchpad is ₹79,999 (about $799). Scholarships are available for eligible candidates. Talk to a counsellor for payment options." },
+  { c: "Fees", q: "What are the fees?", a: "All programmes (AI-First Product Management, AI-First Data Engineer and GenAI Launchpad) are free, ₹0 / $0, for the first 100 learners who enrol by 27 January 2027. Seats are limited, so apply early. Talk to a counsellor if you have questions." },
   { c: "Career", q: "Do you help with jobs?", a: "We offer career guidance, not job placement: resume and LinkedIn reviews, portfolio feedback and intensive interview preparation. We do not guarantee a job or interviews." },
   { c: "Career", q: "Will I get a certificate?", a: "Yes, you get a certificate when you complete the program and capstone." },
   { c: "Career", q: "I have more questions. Where can I ask?", a: "Ask our AI assistant, message us on WhatsApp, or book a free counselling session." }
@@ -341,11 +341,11 @@ const OFFERS = {
   earlyBirdEnds: "",
   earlyBirdText: "",
   items: [
-    { pct: "Up to 100%", title: "Merit scholarship", text: "For eligible candidates who do well in the SkillNavora scholarship test and interview. Limited seats every cohort." },
-    { pct: "Students", title: "Students and freshers", text: "Special pricing for college students and recent graduates, with a valid student or graduation ID." },
-    { pct: "EMI", title: "Flexible payment plans", text: "Pay the fee in easy monthly instalments, with plans for every cohort." }
+    { pct: "₹0", title: "Free for the first 100", text: "Every programme is free (₹0 / $0) for the first 100 learners who enrol by 27 January 2027." },
+    { pct: "100", title: "Seats are limited", text: "Seats are given in the order applications are confirmed. Apply early to keep your place." },
+    { pct: "27 Jan", title: "Offer ends 27 January 2027", text: "Enrol by 27 January 2027 to join free. A counsellor confirms your seat after you apply." }
   ],
-  note: "One scholarship or discount per learner. Scholarships are decided after a short test and a counselling call."
+  note: "Free seats are limited to the first 100 learners who enrol by 27 January 2027."
 };
 
 /* ---- Refer & earn ------------------------------------------------------
