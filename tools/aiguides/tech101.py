@@ -623,11 +623,13 @@ Retention upside: if 1% of 2,000,000 stay = 20,000 new users; if 10% stay = 200,
     "links": [("SkillNavora PM Handbook 9.17: System design examples", "https://www.skillnavora.in/handbooks/pm/m09.html")],
 }
 
+SAMP_DEMO = '<div class="snsamp" style="border:1px solid var(--g-line,#ddd);border-radius:14px;padding:14px;margin:14px 0">\n<b>Try it: generation controls</b> <span style="opacity:.75">(next word after "The weather today is")</span>\n<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0">\n<label>Temperature <b data-o="t">1.0</b><input type="range" data-i="t" min="0" max="2" step="0.1" value="1" style="width:100%"></label>\n<label>Top-k <b data-o="k">5</b><input type="range" data-i="k" min="1" max="5" step="1" value="5" style="width:100%"></label>\n<label>Top-p <b data-o="p">100%</b><input type="range" data-i="p" min="0.1" max="1" step="0.05" value="1" style="width:100%"></label>\n<label>Max tokens <b data-o="m">100</b><input type="range" data-i="m" min="10" max="500" step="10" value="100" style="width:100%"></label>\n</div>\n<div data-bars></div><p data-note style="margin:8px 0 0;font-size:14px;opacity:.85"></p>\n</div>\n<script>\n(function(){\n  var W=["sunny","cloudy","rainy","cold","purple"],P=[0.50,0.20,0.15,0.10,0.05];\n  document.querySelectorAll(".snsamp").forEach(function(box){\n    if(box.dataset.ready)return;box.dataset.ready="1";\n    var v=function(n){return parseFloat(box.querySelector(\'[data-i="\'+n+\'"]\').value)};\n    function draw(){\n      var T=v("t"),K=v("k"),TP=v("p"),M=v("m"),q;\n      if(T===0){q=P.map(function(x,i){return i===0?1:0})}else{q=P.map(function(x){return Math.pow(x,1/T)})}\n      var s=q.reduce(function(a,b){return a+b},0);q=q.map(function(x){return x/s});\n      q=q.map(function(x,i){return i<K?x:0});\n      var c=0,keep=q.map(function(x){if(x===0)return false;var k=c<TP-1e-9;c+=x;return k});\n      q=q.map(function(x,i){return keep[i]?x:0});s=q.reduce(function(a,b){return a+b},0);q=q.map(function(x){return s?x/s:0});\n      box.querySelector(\'[data-o="t"]\').textContent=T.toFixed(1);box.querySelector(\'[data-o="k"]\').textContent=K;\n      box.querySelector(\'[data-o="p"]\').textContent=Math.round(TP*100)+"%";box.querySelector(\'[data-o="m"]\').textContent=M;\n      box.querySelector("[data-bars]").innerHTML=W.map(function(w,i){var pc=Math.round(q[i]*1000)/10;\n        return \'<div style="display:flex;align-items:center;gap:8px;margin:4px 0"><span style="width:64px">\'+w+\'</span><span style="flex:1;background:rgba(127,127,127,.15);border-radius:6px;height:14px;overflow:hidden"><span style="display:block;height:100%;width:\'+pc+\'%;background:\'+(pc?\'#6C4CF5\':\'transparent\')+\'"></span></span><span style="width:68px;text-align:right;white-space:nowrap">\'+(pc?pc+\'%\':\'removed\')+\'</span></div>\'}).join("");\n      var n=q.filter(function(x){return x>0}).length;\n      box.querySelector("[data-note]").textContent=(T===0?"Temperature 0: always the single most likely word. ":T<0.7?"Low temperature: focused and predictable. ":T>1.2?"High temperature: more varied, more risk of odd words. ":"Moderate temperature. ")+n+" candidate word"+(n===1?"":"s")+" left after top-k and top-p. Max tokens: the answer stops after "+M+" tokens even mid-sentence.";\n    }\n    box.querySelectorAll("input").forEach(function(i){i.addEventListener("input",draw)});draw();\n  });\n})();\n</script>'
+
 TTE = {
     "slug": "tokens-embeddings",
-    "title": "Tokens, embeddings, vectors, dimensions and attention: how AI reads text, what it costs, and how it finds meaning",
-    "lead": "What a token is, why token counts drive cost, speed and context limits, how to estimate an AI feature's monthly bill, what embeddings, vectors and dimensions are, how the attention mechanism lets a model use context, how similarity search and vector databases work, and the product decisions behind a retrieval (RAG) feature.",
-    "minutes": 45,
+    "title": "Tokens, embeddings, vectors, dimensions, attention and sampling: how AI reads text, picks words, what it costs, and how it finds meaning",
+    "lead": "What a token is, why token counts drive cost, speed and context limits, how to estimate an AI feature's monthly bill, what embeddings, vectors and dimensions are, how the attention mechanism lets a model use context, how temperature, top-k, top-p and max tokens control the answer, how similarity search and vector databases work, and the product decisions behind a retrieval (RAG) feature.",
+    "minutes": 55,
     "plain": "A model never sees words. It sees tokens: small pieces of text, each with an ID number, and you pay for every token you send and receive. An embedding is different: it turns a whole sentence or document into a list of numbers that captures its meaning, so texts that mean the same thing end up close together, even when they share no words.",
     "ideas": [
         ("Token", "A chunk of text the model reads or writes: a word, part of a word, a space or a punctuation mark."),
@@ -642,7 +644,7 @@ TTE = {
         ("Vector database", "Storage built to find the embeddings nearest to a query embedding quickly, across millions of items."),
         ("RAG", "Retrieval-augmented generation: find the most relevant documents with embeddings, then give them to the model to answer from."),
     ],
-    "flow": ["Text", "Tokens and token IDs", "Token embeddings + position", "Attention layers mix in context", "Next token predicted", "Embedding models and vector search find similar meaning"],
+    "flow": ["Text", "Tokens and token IDs", "Token embeddings + position", "Attention layers mix in context", "Sampling picks the next token (temperature, top-k, top-p)", "Embedding models and vector search find similar meaning"],
     "body": [
         ("What a token is", P("Tokenizers split text into frequent pieces. Common words are often one token; rare or long words split into several. A rough rule of thumb for English is that one token is about four characters, or about three-quarters of a word, so 1,000 tokens is roughly 750 words. Treat it as an estimate: use the provider's token counter for real numbers.") + CODE("""Text:    "Unbelievably fast delivery!"
 Tokens:  "Un" | "believ" | "ably" | " fast" | " delivery" | "!"     (6 tokens)
@@ -711,6 +713,28 @@ So "it" takes most of its meaning from "cat".
             "The final vector of the last token is turned into a probability for every possible next token.",
             "One token is chosen, added to the text, and the process repeats until the answer is complete.",
         ]) + NOTE("Why PMs should care: in standard attention every token is compared with every other token, so work grows roughly with the square of the context length. Twice the context can mean far more than twice the compute. That is one reason long prompts are slower and more expensive, and why sending only relevant context pays off.", "info") + P("<b>Token embeddings vs embedding models.</b> Token embeddings live inside the language model, one per token. An <b>embedding model</b> used for search produces one vector for a whole sentence or chunk. Both are vectors, but you call the second one directly to power search, recommendations and RAG.")),
+        ("Picking the next token: temperature, top-k, top-p and max tokens", P("At every step the model gives a probability to every token in its vocabulary. Generation settings decide how one is chosen from that list. They are the levers you see in API settings and AI playgrounds.") + TABLE(["Setting", "What it does", "Typical use"], [
+            ["Temperature", "Sharpens or flattens the probabilities before choosing. Low (0 to 0.3) almost always picks the top tokens; high (around 0.8 and up) gives unlikely tokens more chance. At 0 the model picks the most likely token each time (greedy)", "Low for extraction, classification, SQL, support answers; higher for brainstorming and creative copy"],
+            ["Top-k", "Keeps only the k most likely tokens, then chooses among them", "Cuts off the long tail of odd words"],
+            ["Top-p (nucleus)", "Keeps the smallest set of top tokens whose probabilities add up to p (for example 90%), then chooses among them", "Adapts to the situation: few candidates when the model is sure, more when it is not"],
+            ["Max tokens", "Hard limit on how many tokens the answer may contain. The answer stops there, even mid-sentence, and the API reports that the limit was reached", "Controls cost and latency; set it with room for the longest good answer"],
+            ["Stop sequences", "Text that ends generation when it appears", "End at a closing tag or a fixed marker"],
+        ]) + CODE("""Next word after "The weather today is":
+                sunny   cloudy  rainy   cold    purple
+Model's probs   50%     20%     15%     10%     5%
+Temperature 0.5 76.9%   12.3%   6.9%    3.1%    0.8%
+Temperature 1.5 39.2%   21.3%   17.6%   13.4%   8.5%
+Top-k = 3       58.8%   23.5%   17.6%   -       -
+Top-p = 70%     71.4%   28.6%   -       -       -
+
+Temperature 0.5: sharper, safer, more repetitive.
+Temperature 1.5: flatter, more varied, riskier.
+Top-k 3: the top 3 kept, then rescaled to 100%.
+Top-p 70%: sunny + cloudy reach 70%; the rest dropped.""", "Worked example (temperature applied to these probabilities, then each cut rescaled)") + SAMP_DEMO + UL([
+            "Change one lever at a time. Providers generally advise adjusting temperature <b>or</b> top-p, not both, and some newer and reasoning models fix or limit these settings: check the model's documentation.",
+            "Even temperature 0 is not always perfectly repeatable on hosted models. For tests, fix the settings and judge many runs, not one.",
+            "Max tokens is a product requirement as much as a technical one: too low cuts answers off; too high lets rambling answers cost more and take longer. Decide what happens in the interface when an answer is cut off.",
+        ]) + NOTE("Write these in the PRD per feature: for example, \"Ticket classifier: temperature 0, max 20 tokens. Campaign idea generator: temperature 0.9, max 400 tokens, 3 options per request.\"", "tip")),
         ("Similarity search and vector databases", OL([
             "Embed every item once (help articles, products, lessons) and store the vectors with their text and metadata (owner, date, permissions).",
             "When a user searches, embed the query.",
@@ -757,6 +781,9 @@ Answer (every question):
         ("What must happen if you change the embedding model?", "Re-embed all stored documents, because vectors from different models are not comparable."),
         ("What is a dimension of an embedding?", "One position in the vector. A 1,536-dimension embedding is a list of 1,536 numbers; more dimensions can capture finer meaning but cost more storage and search time."),
         ("In attention, what do query, key and value do?", "The query says what a token is looking for, keys are matched against it to score relevance, and values carry the information passed on according to those scores."),
+        ("What does lowering the temperature do?", "It sharpens the probabilities so the most likely tokens are picked more often: answers become more focused and predictable, but less varied."),
+        ("What is the difference between top-k and top-p?", "Top-k keeps a fixed number of the most likely tokens; top-p keeps however many top tokens are needed to reach a cumulative probability such as 90%."),
+        ("What happens when an answer hits max tokens?", "Generation stops at the limit, even mid-sentence, and the API reports that the length limit was reached."),
         ("Why do long prompts get slower and costlier?", "More tokens are billed, and standard attention compares every token with every other, so compute grows roughly with the square of the context length."),
     ],
     "links": [
@@ -872,6 +899,8 @@ T12 = {
             ["Embedding", "A vector of numbers representing meaning; similar meaning, nearby vectors"],
             ["Vector / dimensions", "An ordered list of numbers / how many numbers it holds (for example 384 or 1,536)"],
             ["Attention", "Each token weighs other tokens in the context (query, key, value); cost grows fast with context length"],
+            ["Temperature / top-k / top-p", "Sampling controls: sharpen or flatten choices / keep the k likeliest / keep the top tokens up to a cumulative probability"],
+            ["Max tokens", "Hard cap on answer length; stops mid-sentence if reached"],
             ["Vector database / RAG", "Find the most similar chunks by embedding, then let the model answer from them"],
             ["Agent harness", "Context, tools, memory, evals, guardrails and efficiency around the model"],
         ])),
@@ -903,7 +932,7 @@ GUIDE = {
     "checked": CHECKED,
     "hue": 230,
     "pdf": "handbook/Tech-101-for-PMs-System-Design.pdf",
-    "intro": "The complete Tech 101 session for product managers: functional and non-functional requirements, acceptance criteria, scale and workload, APIs and status codes, DNS, latency and bandwidth, monoliths and microservices, scaling, load balancing and session state, data modelling, caching, indexing, replicas and backups, a full ticket-sale design, tokens, embeddings, vectors, dimensions and the attention mechanism (cost, context windows, similarity search and RAG), and how to build and evaluate AI agents. Every lesson has examples, common mistakes, practice and a quick check.",
+    "intro": "The complete Tech 101 session for product managers: functional and non-functional requirements, acceptance criteria, scale and workload, APIs and status codes, DNS, latency and bandwidth, monoliths and microservices, scaling, load balancing and session state, data modelling, caching, indexing, replicas and backups, a full ticket-sale design, tokens, embeddings, vectors, dimensions and the attention mechanism, temperature, top-k, top-p and max tokens (cost, context windows, similarity search and RAG), and how to build and evaluate AI agents. Every lesson has examples, common mistakes, practice and a quick check.",
     "lessons": [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TTE, T11, T12],
     "active": "handbooks/index.html",
     "tools_card": False,
