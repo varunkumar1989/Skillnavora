@@ -623,6 +623,150 @@ Retention upside: if 1% of 2,000,000 stay = 20,000 new users; if 10% stay = 200,
     "links": [("SkillNavora PM Handbook 9.17: System design examples", "https://www.skillnavora.in/handbooks/pm/m09.html")],
 }
 
+TTE = {
+    "slug": "tokens-embeddings",
+    "title": "Tokens, embeddings, vectors, dimensions and attention: how AI reads text, what it costs, and how it finds meaning",
+    "lead": "What a token is, why token counts drive cost, speed and context limits, how to estimate an AI feature's monthly bill, what embeddings, vectors and dimensions are, how the attention mechanism lets a model use context, how similarity search and vector databases work, and the product decisions behind a retrieval (RAG) feature.",
+    "minutes": 45,
+    "plain": "A model never sees words. It sees tokens: small pieces of text, each with an ID number, and you pay for every token you send and receive. An embedding is different: it turns a whole sentence or document into a list of numbers that captures its meaning, so texts that mean the same thing end up close together, even when they share no words.",
+    "ideas": [
+        ("Token", "A chunk of text the model reads or writes: a word, part of a word, a space or a punctuation mark."),
+        ("Tokenizer", "The rule set that splits text into tokens. Each model family has its own, so the same text can be a different number of tokens."),
+        ("Context window", "The most tokens a model can handle in one request: instructions, history, documents and its answer together."),
+        ("Input and output tokens", "Tokens you send (prompt) and tokens the model writes (answer). They are priced separately; output usually costs more."),
+        ("Embedding", "A list of numbers (a vector, often hundreds to a few thousand long) that represents the meaning of a piece of text."),
+        ("Vector", "An ordered list of numbers, such as [0.12, -0.48, 0.91]. Embeddings are vectors."),
+        ("Dimensions", "How many numbers a vector has, such as 384, 768, 1,536 or 3,072. More dimensions can hold finer meaning but cost more storage and search time."),
+        ("Attention", "The mechanism inside a transformer model that lets each token weigh every other relevant token in the context, so \"bank\" means a river bank or a money bank depending on the sentence."),
+        ("Cosine similarity", "A score of how closely two embeddings point the same way: near 1 means similar meaning, near 0 means unrelated."),
+        ("Vector database", "Storage built to find the embeddings nearest to a query embedding quickly, across millions of items."),
+        ("RAG", "Retrieval-augmented generation: find the most relevant documents with embeddings, then give them to the model to answer from."),
+    ],
+    "flow": ["Text", "Tokens and token IDs", "Token embeddings + position", "Attention layers mix in context", "Next token predicted", "Embedding models and vector search find similar meaning"],
+    "body": [
+        ("What a token is", P("Tokenizers split text into frequent pieces. Common words are often one token; rare or long words split into several. A rough rule of thumb for English is that one token is about four characters, or about three-quarters of a word, so 1,000 tokens is roughly 750 words. Treat it as an estimate: use the provider's token counter for real numbers.") + CODE("""Text:    "Unbelievably fast delivery!"
+Tokens:  "Un" | "believ" | "ably" | " fast" | " delivery" | "!"     (6 tokens)
+Each token has an ID number, for example 2513, 41106, 2915 ...
+(Illustrative split: each model's tokenizer differs.)""", "How a sentence becomes tokens") + UL([
+            "Spaces and punctuation count. Code, tables, URLs and JSON often use more tokens than plain prose.",
+            "Many non-English languages, including Hindi and other Indian languages, often need more tokens for the same meaning, so the same feature can cost more and fill the context window faster. Test with real user text in each language you support.",
+            "Numbers split unpredictably (\"2026\" may be one or two tokens), which is one reason models can slip on arithmetic and exact counting.",
+        ])),
+        ("Why tokens matter to a PM", TABLE(["Area", "How tokens affect it", "Product decision"], [
+            ["Cost", "You pay per million input tokens and per million output tokens", "Prompt length, answer length, which model"],
+            ["Speed", "Answers are generated token by token; long answers take longer", "Stream the answer; cap answer length"],
+            ["Context window", "Instructions + history + documents + answer must fit", "Summarise old chat turns; send only relevant documents"],
+            ["Quality", "Too much context can bury the key facts (lost in the middle)", "Retrieve the top few passages, most relevant first"],
+            ["Limits", "Providers cap tokens per minute and per request", "Rate limits, queues, graceful errors"],
+        ]) + P("Latency has two parts users feel: <b>time to first token</b> (how long before anything appears) and <b>tokens per second</b> (how fast the rest streams). Streaming makes a 6-second answer feel quick because words start appearing in under a second.")),
+        ("Estimate the monthly bill", CODE("""Feature: support assistant
+Usage:   10,000 conversations a day
+Each:    1,500 input tokens (instructions + history + retrieved help articles)
+         300 output tokens (the answer)
+Example prices (check your provider's current price list):
+         $3 per million input tokens, $15 per million output tokens
+
+Input:   10,000 x 1,500 = 15,000,000 tokens a day -> 15 x $3  = $45 a day
+Output:  10,000 x 300   =  3,000,000 tokens a day ->  3 x $15 = $45 a day
+Total:   $90 a day, about $2,700 a month (30 days)""", "Back-of-the-envelope token cost") + P("Then test the levers: halving the instructions, sending three help articles instead of ten, capping answers at 200 tokens, caching a fixed prompt prefix (many providers discount repeated input), or routing simple questions to a smaller, cheaper model. Re-run the numbers at launch scale and at six-month scale.") + NOTE("Put a cost-per-task target in the PRD (for example, under Rs 1 per resolved chat) next to quality targets. A feature that delights users but costs more than it earns is not done.", "tip")),
+        ("What an embedding is", P("An embedding model reads a piece of text and returns a fixed-length list of numbers. Texts with similar meaning get similar numbers. Real embeddings have hundreds or thousands of dimensions; here is a tiny two-number illustration.") + CODE("""         dimension 1   dimension 2
+cat          0.90          0.10
+kitten       0.85          0.20
+invoice      0.10          0.95
+
+cosine(cat, kitten)  = 0.99   -> very similar meaning
+cosine(cat, invoice) = 0.21   -> unrelated""", "Toy embeddings and cosine similarity") + UL([
+            "This is why semantic search finds \"How do I stop a purchase?\" for the query \"cancel my order\", although they share no keywords.",
+            "Tokens and embeddings are different things: tokens are how text is split and billed; an embedding is a meaning vector for a whole chunk of text.",
+            "The query and the documents must be embedded with the <b>same</b> embedding model. Change the model and you must re-embed everything.",
+            "Embedding calls are usually far cheaper per token than generating answers, but re-embedding a large library still costs time and money.",
+        ])),
+        ("Vectors and dimensions", P("A vector is just an ordered list of numbers. Its <b>dimensions</b> are how many numbers it has. A point on a map has two dimensions (latitude, longitude); an embedding has hundreds or thousands. Each dimension is a learned feature the model found useful. Individual dimensions usually do not mean anything a person can name, such as \"is about animals\"; meaning is spread across all of them together.") + TABLE(["Dimensions", "Example model (as published by its maker)", "What it suggests"], [
+            ["384", "all-MiniLM-L6-v2 (open source)", "Small, fast, cheap to store; good for many search tasks"],
+            ["768", "BERT-base family", "Classic middle size"],
+            ["1,536", "OpenAI text-embedding-3-small (default size)", "Common default for production search"],
+            ["3,072", "OpenAI text-embedding-3-large (default size)", "Finer distinctions, more storage and slower search"],
+        ]) + CODE("""Storage per vector = dimensions x 4 bytes (32-bit numbers)
+1,536 dimensions  x 4 bytes = 6,144 bytes, about 6 KB
+1,000,000 chunks  x 6 KB    = about 6.1 GB of vectors, before indexes and the text itself
+At 384 dimensions the same library needs about a quarter of that.""", "Why dimensions matter to cost") + UL([
+            "Similarity between vectors is measured with <b>cosine similarity</b> (angle), <b>dot product</b> or <b>Euclidean distance</b> (straight-line distance). Use the measure the embedding model recommends.",
+            "Some newer models let you shorten vectors to fewer dimensions to save storage, with a small loss in quality. Test it on your own search queries before choosing.",
+            "PM question: does the bigger model find the right answer noticeably more often on our real queries? If not, the smaller one is cheaper and faster.",
+        ])),
+        ("The attention mechanism: how a model uses context", P("Inside a large language model, every token starts as a <b>token embedding</b> (a vector looked up from its token ID) plus information about its <b>position</b>, because attention on its own ignores word order. The model then passes these vectors through many layers. In each layer, <b>attention</b> lets every token look at the other tokens and pull in information from the ones that matter for it.") + CODE("""Sentence: "The cat sat on the mat because it was tired"
+When the model processes "it", attention weights might look like:
+  cat 0.62 | mat 0.18 | sat 0.08 | tired 0.07 | other tokens 0.05   (sum = 1.00)
+So "it" takes most of its meaning from "cat".
+(Illustrative numbers: real models have many layers and heads, each with its own weights.)""", "Attention in one sentence") + TABLE(["Part", "Plain meaning"], [
+            ["Query", "What this token is looking for (\"it\" looks for the thing it refers to)"],
+            ["Key", "What each token offers, used to match against queries"],
+            ["Value", "The information a token passes on when it is attended to"],
+            ["Attention weights", "Query-key match scores turned into shares that add up to 1"],
+            ["Multi-head attention", "Several attention \"heads\" run side by side, each free to track different relationships, such as grammar or what a word refers to"],
+            ["Causal (masked) attention", "When writing, a token can only look at earlier tokens, never future ones"],
+        ]) + OL([
+            "Text is split into tokens, and each token ID becomes a token embedding plus its position.",
+            "Attention layers (with feed-forward layers between them) repeatedly update every token's vector using context.",
+            "The final vector of the last token is turned into a probability for every possible next token.",
+            "One token is chosen, added to the text, and the process repeats until the answer is complete.",
+        ]) + NOTE("Why PMs should care: in standard attention every token is compared with every other token, so work grows roughly with the square of the context length. Twice the context can mean far more than twice the compute. That is one reason long prompts are slower and more expensive, and why sending only relevant context pays off.", "info") + P("<b>Token embeddings vs embedding models.</b> Token embeddings live inside the language model, one per token. An <b>embedding model</b> used for search produces one vector for a whole sentence or chunk. Both are vectors, but you call the second one directly to power search, recommendations and RAG.")),
+        ("Similarity search and vector databases", OL([
+            "Embed every item once (help articles, products, lessons) and store the vectors with their text and metadata (owner, date, permissions).",
+            "When a user searches, embed the query.",
+            "Find the nearest stored vectors (highest similarity). With millions of items, vector databases use approximate nearest-neighbour indexes that trade a tiny bit of accuracy for big speed gains.",
+            "Return the top results, often combined with keyword search (hybrid search) and filters such as language, date or access rights.",
+        ]) + TABLE(["Use", "Example"], [
+            ["Semantic search", "Find help articles by meaning, not exact words"],
+            ["Recommendations", "\"Learners who liked this lesson\" based on similar content"],
+            ["De-duplication", "Spot near-identical support tickets or product listings"],
+            ["Clustering", "Group thousands of feedback comments into themes"],
+            ["Classification", "Route a ticket to billing or delivery by comparing it to labelled examples"],
+        ])),
+        ("Embeddings inside a RAG feature", CODE("""Prepare (once, and again when content changes):
+  documents -> split into chunks -> embed each chunk -> store in a vector database
+Answer (every question):
+  question -> embed -> find top 3-5 similar chunks -> put them in the prompt
+           -> model answers from them, with citations""", "The RAG pipeline") + TABLE(["PM decision", "Why it matters"], [
+            ["Which content is indexed", "The assistant can only be as good as its sources; stale or wrong pages give wrong answers"],
+            ["Chunk size and overlap", "Too small loses context; too large wastes tokens and dilutes relevance. Test with real questions"],
+            ["How many chunks (top-k)", "More chunks raise recall but cost tokens and can bury the answer"],
+            ["Freshness", "Re-embed a page when it changes, or answers quote the old version"],
+            ["Access control", "Never retrieve a document the user is not allowed to see; filter before it reaches the prompt"],
+            ["When nothing matches", "Say \"I don't know\" and offer a human, instead of guessing"],
+        ]) + P("Measure retrieval separately from answers: <b>retrieval hit rate</b> (did the right chunk appear in the top 5?), then <b>groundedness</b> (is every claim supported by the retrieved text?) and task success.")),
+    ],
+    "mistakes": [
+        ("Equating tokens with words", "Use about 0.75 words per token as a first estimate, then measure with the provider's counter."),
+        ("Pricing only input tokens", "Output tokens are priced separately and usually cost more; count both."),
+        ("Filling the context window because it is large", "More context costs more, slows answers and can hide the key facts. Send what is relevant."),
+        ("Mixing embedding models", "Embed queries and documents with the same model; re-embed after switching."),
+        ("Forgetting permissions in RAG", "Filter by the user's access before retrieval results reach the model."),
+    ],
+    "practice": [
+        "Estimate the monthly cost of an AI lesson summariser: 2,000 learners a day, 3 summaries each, 2,500 input and 250 output tokens per summary, using your provider's current prices.",
+        "List three ways to cut that cost by 40% without hurting quality, and how you would test each.",
+        "Write five search queries for SkillNavora help pages that keyword search would miss but semantic search would find.",
+        "Write the RAG requirements for a course-fee assistant: indexed sources, freshness, access rules, top-k, and the fallback when nothing matches.",
+    ],
+    "quiz": [
+        ("Roughly how many English words are 1,000 tokens?", "About 750 words (rule of thumb: one token is about four characters)."),
+        ("Why can the same feature cost more in Hindi than in English?", "Many tokenizers need more tokens to write the same meaning in many non-English languages, so more tokens are billed and the context fills faster."),
+        ("What does a cosine similarity near 1 mean?", "The two embeddings point in nearly the same direction: the texts have very similar meaning."),
+        ("What is the difference between a token and an embedding?", "A token is a piece of text the model reads and you pay for; an embedding is a vector of numbers representing the meaning of a whole chunk of text."),
+        ("What must happen if you change the embedding model?", "Re-embed all stored documents, because vectors from different models are not comparable."),
+        ("What is a dimension of an embedding?", "One position in the vector. A 1,536-dimension embedding is a list of 1,536 numbers; more dimensions can capture finer meaning but cost more storage and search time."),
+        ("In attention, what do query, key and value do?", "The query says what a token is looking for, keys are matched against it to score relevance, and values carry the information passed on according to those scores."),
+        ("Why do long prompts get slower and costlier?", "More tokens are billed, and standard attention compares every token with every other, so compute grows roughly with the square of the context length."),
+    ],
+    "links": [
+        ("SkillNavora GenAI lesson 1: tokens, embeddings and transformers", "https://www.skillnavora.in/data-science/lessons/genai-01-how-large-language-models-work-tokens-embeddings-transformer"),
+        ("SkillNavora GenAI lesson 4: embeddings and vector search", "https://www.skillnavora.in/data-science/lessons/genai-04-embeddings-and-vector-search-meaning-as-numbers-similarity-a"),
+        ("SkillNavora PM Handbook, Module 10: LLMs, RAG and AI foundations", "https://www.skillnavora.in/handbooks/pm/m10.html"),
+        ("SkillNavora AI Master Course: latency and cost", "https://www.skillnavora.in/ai-lesson-latency-cost.html"),
+    ],
+}
+
 T11 = {
     "slug": "ai-agent-harness",
     "title": "Building and evaluating AI agents: the harness matters more than the model",
@@ -691,7 +835,7 @@ is not there, say so and offer a counsellor call.
 T12 = {
     "slug": "quick-reference",
     "title": "Quick reference: every Tech 101 term on one page",
-    "lead": "A one-page revision sheet: requirements, scale, APIs, networking, architecture, scaling, load balancing, state, data, caching, indexing, replicas, ticketing and AI agents, plus the PM and engineering boundary.",
+    "lead": "A one-page revision sheet: requirements, scale, APIs, networking, architecture, scaling, load balancing, state, data, caching, indexing, replicas, ticketing, tokens, embeddings and AI agents, plus the PM and engineering boundary.",
     "minutes": 10,
     "plain": "Use this page the night before an interview or a design review. Each line is one idea you should be able to explain with an example.",
     "ideas": [
@@ -723,9 +867,15 @@ T12 = {
             ["Replica / backup", "Live copy that may lag vs separate recovery point"],
             ["Failover", "Promote a replica when the primary fails"],
             ["Ticketing design", "Peak load, availability, latency, booking rules and correctness first"],
+            ["Token", "A piece of text the model reads or writes; about 0.75 English words; billed per million, input and output separately"],
+            ["Context window", "Most tokens one request can hold: instructions, history, documents and the answer"],
+            ["Embedding", "A vector of numbers representing meaning; similar meaning, nearby vectors"],
+            ["Vector / dimensions", "An ordered list of numbers / how many numbers it holds (for example 384 or 1,536)"],
+            ["Attention", "Each token weighs other tokens in the context (query, key, value); cost grows fast with context length"],
+            ["Vector database / RAG", "Find the most similar chunks by embedding, then let the model answer from them"],
             ["Agent harness", "Context, tools, memory, evals, guardrails and efficiency around the model"],
         ])),
-        ("Ten interview questions to practise", OL([
+        ("Interview questions to practise", OL([
             "What is the difference between functional and non-functional requirements? Give one of each for a payments app.",
             "Write Given-When-Then criteria for adding an item to a cart, including a sold-out edge case.",
             "Is a news app read-heavy or write-heavy? What does that change?",
@@ -735,6 +885,8 @@ T12 = {
             "When would you choose TTL versus active invalidation?",
             "Why is a replica not a backup?",
             "Estimate the peak load for a sale with 1 million visitors in 5 minutes.",
+            "Estimate the monthly token cost of an AI support assistant, and name three ways to reduce it.",
+            "Explain embeddings, dimensions and attention to a non-technical stakeholder in two minutes.",
             "What would you put in an AI support agent's harness?",
         ])),
     ],
@@ -751,8 +903,8 @@ GUIDE = {
     "checked": CHECKED,
     "hue": 230,
     "pdf": "handbook/Tech-101-for-PMs-System-Design.pdf",
-    "intro": "The complete Tech 101 session for product managers: functional and non-functional requirements, acceptance criteria, scale and workload, APIs and status codes, DNS, latency and bandwidth, monoliths and microservices, scaling, load balancing and session state, data modelling, caching, indexing, replicas and backups, a full ticket-sale design, and how to build and evaluate AI agents. Every lesson has examples, common mistakes, practice and a quick check.",
-    "lessons": [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, T12],
+    "intro": "The complete Tech 101 session for product managers: functional and non-functional requirements, acceptance criteria, scale and workload, APIs and status codes, DNS, latency and bandwidth, monoliths and microservices, scaling, load balancing and session state, data modelling, caching, indexing, replicas and backups, a full ticket-sale design, tokens, embeddings, vectors, dimensions and the attention mechanism (cost, context windows, similarity search and RAG), and how to build and evaluate AI agents. Every lesson has examples, common mistakes, practice and a quick check.",
+    "lessons": [T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, TTE, T11, T12],
     "active": "handbooks/index.html",
     "tools_card": False,
     "hub_kicker": "PM course · Tech 101 session · updated November 2026",
