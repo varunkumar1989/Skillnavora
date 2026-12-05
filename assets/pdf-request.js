@@ -24,7 +24,31 @@
   // Supabase sign-in kept in this browser, instead of the request form.
   const isAdmin = () => { try { const a = JSON.parse(localStorage.getItem("sn_admin") || "null"); return !!a && Date.now() - a.t < 30 * 864e5; } catch { return false; } };
   let renewed = false;
+  // Admins only: the Supabase sign-in token goes in a cookie (sn_sb) so the server can recognise them on PDF requests
+  // (functions/api/pdf-access.js adminFromSignIn). An expired token is refreshed with the stored refresh token first.
+  const SB_URL = (typeof AUTH !== "undefined" && AUTH.supabaseUrl) || "https://rnncabqtcxxivuyjwoja.supabase.co";
+  const SB_KEY = (typeof AUTH !== "undefined" && AUTH.supabaseKey) || "sb_publishable_9sKPYxU3MHQfNT43n3d95A_bVLZi7BP";
+  const sbKey = () => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^sb-.+-auth-token$/.test(k)) return k; } } catch {} return ""; };
+  const setCookie = (tok, secs) => { document.cookie = "sn_sb=" + (tok || "") + "; Path=/; Max-Age=" + (tok ? Math.max(60, Math.min(secs, 3600)) : 0) + "; Secure; SameSite=Lax"; };
+  const syncAdmin = async (force) => {
+    if (!isAdmin()) { if (/(?:^|;\s*)sn_sb=/.test(document.cookie)) setCookie("", 0); return false; }
+    const k = sbKey(); if (!k) return false;
+    let t; try { t = JSON.parse(localStorage.getItem(k) || "null"); } catch { t = null; }
+    if (!t || !t.access_token) return false;
+    const left = (t.expires_at || 0) - Date.now() / 1000;
+    if ((left < 120 || force) && t.refresh_token) {
+      try {
+        const r = await fetch(SB_URL.replace(/\/$/, "") + "/auth/v1/token?grant_type=refresh_token", { method: "POST", headers: { apikey: SB_KEY, "content-type": "application/json" }, body: JSON.stringify({ refresh_token: t.refresh_token }) });
+        if (r.ok) { const n = await r.json(); if (n && n.access_token) { t = { ...t, ...n, expires_at: n.expires_at || Math.floor(Date.now() / 1000) + (n.expires_in || 3600) }; localStorage.setItem(k, JSON.stringify(t)); } }
+      } catch {}
+    }
+    const secs = (t.expires_at || 0) - Date.now() / 1000;
+    if (secs < 30) return false;
+    setCookie(t.access_token, secs); return true;
+  };
+  syncAdmin(false);
   const renew = async () => {
+    if (await syncAdmin(false)) { renewed = true; return true; }
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i); if (!/^sb-.+-auth-token$/.test(k)) continue;

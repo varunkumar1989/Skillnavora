@@ -4,7 +4,7 @@
    This is visitor tracking, not security: files stay reachable by direct link. */
 (function () {
   // PDFs are shared on request (assets/pdf-request.js): loaded first so its click handler runs before this gate's.
-  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=1"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
+  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=3"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
   const KEY = "sn_access", API = "https://www.skillnavora.in/api/lead";
   // Phone check (same rules as the main site's SNphone and the server): country code + the right number of digits.
   const PHONE_RULES = { "91": [/^[6-9]\d{9}$/, 10, "a 10-digit Indian mobile number starting with 6, 7, 8 or 9"], "971": [/^5\d{8}$/, 9, "a 9-digit UAE mobile number starting with 5"],

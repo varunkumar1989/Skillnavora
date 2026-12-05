@@ -4,7 +4,7 @@
    it asks once per browser and remembers the answer. */
 (function () {
   // PDFs are shared on request (assets/pdf-request.js): loaded first so its click handler runs before this gate's.
-  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=1"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
+  try { if (!document.querySelector("script[data-pdfreq]")) { const s = document.createElement("script"); s.src = "/assets/pdf-request.js?v=3"; s.setAttribute("data-pdfreq", ""); (document.head || document.documentElement).appendChild(s); } } catch {}
   const KEY = "sn_access", FILE = /\.(pdf|xlsx|xls|csv|zip|pptx|docx)(?:[?#]|$)/i, DIR = /\/(handbook|classes|brochures|data-handbook)\//i;
   // In-site reader pages (read.html?doc=...pdf) show a document too, so they are gated the same way.
   const READ_DOC = /[?&]doc=[^&]*\.(pdf|xlsx|xls|csv|zip|pptx|docx)(?:&|$)/i;

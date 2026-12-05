@@ -47,6 +47,12 @@ async function notFound(env, url) {
 export async function onRequest(context) {
   const { request, env, next } = context;
   const url = new URL(request.url);
+  // One address for the site: skillnavora.in -> www.skillnavora.in, so sign-ins and saved details (kept per address in
+  // the browser) work everywhere. API calls are left alone (payment and WhatsApp webhooks may use either address).
+  if (url.hostname === "skillnavora.in" && !url.pathname.startsWith("/api/")) {
+    url.hostname = "www.skillnavora.in";
+    return new Response(null, { status: 301, headers: { location: url.toString() } });
+  }
   if (isPrivate(url.pathname)) return notFound(env, url);
   if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/assets/")) return next();
 

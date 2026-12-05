@@ -48,9 +48,33 @@ export function cookieFrom(request, name = COOKIE) {
   return m ? m[1] : "";
 }
 
+// Admins are also recognised straight from their Supabase sign-in (cookie sn_sb, set only for admins by
+// assets/auth.js and assets/pdf-request.js), so they can review every page and PDF even when PDF_SECRET is not set.
+// The token is checked with Supabase (who is this, and is_admin) and the answer is kept for a few minutes.
+const ADMIN_CACHE = new Map();
+export async function adminFromSignIn(request, fetchImpl = fetch, now = Date.now()) {
+  const tok = cookieFrom(request, "sn_sb");
+  if (!tok || tok.length > 4000 || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(tok)) return null;
+  const hit = ADMIN_CACHE.get(tok);
+  if (hit && hit.until > now) return hit.pass;
+  let pass = null;
+  try {
+    const who = await userEmail(tok, fetchImpl);
+    if (who) {
+      const r = await fetchImpl(SUPABASE_URL + "/rest/v1/rpc/is_admin", { method: "POST", headers: { ...asUser(tok), "content-type": "application/json" }, body: "{}" });
+      if (r.ok && (await r.json()) === true) pass = { e: who.email, a: true, p: [] };
+    }
+  } catch { pass = null; }
+  if (ADMIN_CACHE.size > 500) ADMIN_CACHE.clear();
+  ADMIN_CACHE.set(tok, { pass, until: now + (pass ? 5 : 1) * 60e3 });
+  return pass;
+}
+
 // The pass in the request: { e: email, a: admin, p: [items] } or null.
 export async function passFrom(request, env) {
-  return env.PDF_SECRET ? checkSigned(cookieFrom(request, PASS), env.PDF_SECRET) : null;
+  const signed = env.PDF_SECRET ? await checkSigned(cookieFrom(request, PASS), env.PDF_SECRET) : null;
+  if (signed && signed.a) return signed;
+  return (await adminFromSignIn(request)) || signed;
 }
 
 // The signed-in visitor's email, checked with Supabase using their own sign-in token.

@@ -28,6 +28,10 @@ const SN = (function () {
       const { data: adm } = await client.rpc("is_admin");
       if (adm) localStorage.setItem("sn_admin", JSON.stringify({ t: Date.now(), email: data.session.user.email || "" }));
       else localStorage.removeItem("sn_admin");
+      // Admins: the sign-in token also goes in a cookie so the server lets them open every PDF (see assets/pdf-request.js).
+      const sbCookie = s => { const left = s && s.expires_at ? s.expires_at - Date.now() / 1000 : 0;
+        document.cookie = left > 30 ? "sn_sb=" + s.access_token + "; Path=/; Max-Age=" + Math.floor(Math.min(left, 3600)) + "; Secure; SameSite=Lax" : "sn_sb=; Path=/; Max-Age=0; Secure; SameSite=Lax"; };
+      if (adm) { sbCookie(data.session); client.auth.onAuthStateChange((ev, s) => { if (s) sbCookie(s); }); } else sbCookie(null);
       // Access pass for paid files and the Members library (admins get everything). Refreshed at most every 30 minutes.
       const last = +(localStorage.getItem("sn_pass_t") || 0);
       if (Date.now() - last > 30 * 60e3) {
@@ -64,6 +68,7 @@ const SN = (function () {
 
   async function signOut() {
     try { localStorage.removeItem("sn_admin"); localStorage.removeItem("sn_pass_t"); } catch {}
+    try { document.cookie = "sn_sb=; Path=/; Max-Age=0; Secure; SameSite=Lax"; } catch {}
     try { await fetch("/api/pdf-access", { method: "DELETE" }); } catch {}
     if (client) await client.auth.signOut();
     location.href = "login.html";
