@@ -1133,7 +1133,7 @@ lms = f"""<div class="lms-head"><div class="wrap">
 </div></section>"""
 page("lms.html", "My learning · SkillNavora", "Your SkillNavora LMS.", lms, "lms.html", '<script src="{r}assets/content.js"></script>' + SB + '<script src="{r}assets/lms.js"></script>', noindex=True, app=True)
 
-admin = f"""<div class="lms-head"><div class="wrap"><div><div class="kicker" style="color:#c9bdff">Admin</div><h1>Admin panel</h1><p>Manage students, courses, events and reviews.</p></div>
+admin = f"""<div class="lms-head"><div class="wrap"><div><div class="kicker" style="color:#c9bdff">Admin</div><h1>Admin panel</h1><p>Manage students, courses, events and reviews. <a href="admin-files.html" style="color:#fff;text-decoration:underline">Every PDF (open and share) →</a></p></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" id="refresh" type="button">Refresh</button><a class="btn btn-ghost btn-sm" href="lms.html">My LMS</a><button class="btn btn-ghost btn-sm" data-signout type="button">Log out</button></div></div></div>
 <section style="padding-top:26px"><div class="wrap">
   <p id="app-msg" class="notice" hidden role="status" style="margin-bottom:18px"></p>
@@ -1208,6 +1208,45 @@ def _health_urls():
     return _js.dumps({"pages": pages, "files": files}).replace("</", "<\\/")
 admin = admin.replace("{HEALTH_URLS}", _health_urls())
 page("admin.html", "Admin · SkillNavora", "SkillNavora admin panel.", admin, "admin.html", '<script src="{r}assets/content.js"></script>' + SB + '<script src="{r}assets/admin.js"></script>', noindex=True, wa=False, app=True)
+
+# ================================================================ ADMIN: EVERY PDF (review and share by hand)
+def _admin_files():
+    """admin-files.html: every PDF on the site, grouped by folder, with Open and Download. Visitors cannot open the
+    PDFs (functions/_middleware.js); signed-in admins can. The list shows only to admins (sn_admin flag from auth.js)."""
+    import glob as _g, os as _os
+    skip = ("tools/", "node_modules/", "whatsapp-agent/", "research/", "supabase/", "functions/")
+    files = sorted(_os.path.relpath(f, OUT) for f in _g.glob(OUT + "/**/*.pdf", recursive=True))
+    files = [f for f in files if not f.startswith(skip) and not f.startswith(".")]
+    groups = {}
+    for f in files:
+        groups.setdefault(_os.path.dirname(f) or "(site root)", []).append(f)
+    def size(f):
+        n = _os.path.getsize(_os.path.join(OUT, f))
+        return f"{n/1048576:.1f} MB" if n >= 1048576 else f"{max(1, n//1024)} KB"
+    nice = lambda f: _os.path.splitext(_os.path.basename(f))[0].replace("_", " ").replace("-", " ")
+    rows = "".join(
+        f'<details class="af-g" open><summary><b>{E(d)}</b> <span class="meta">{len(fs)} PDF{"s" if len(fs) != 1 else ""}</span></summary><ol class="af-l">'
+        + "".join(f'<li data-s="{E((f + " " + nice(f)).lower())}"><span class="af-t">{E(nice(f))}<small>{E(f)} · {size(f)}</small></span>'
+                  f'<a class="btn btn-line btn-sm" href="/{E(f)}" target="_blank" rel="noopener" data-nogate>Open</a>'
+                  f'<a class="btn btn-line btn-sm" href="/{E(f)}" download data-nogate data-pdf-direct>Download</a></li>' for f in fs)
+        + "</ol></details>" for d, fs in groups.items())
+    body = f"""<style>.af-l{{list-style:none;margin:8px 0 0;padding:0}}.af-l li{{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}}
+.af-t{{flex:1;min-width:220px}}.af-t small{{display:block;color:var(--mu);word-break:break-all}}.af-g{{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--surface)}}.af-g summary{{cursor:pointer}}</style>
+<section style="padding:28px 0 60px"><div class="wrap">
+<div class="kicker">Admin</div><h1 style="margin:4px 0 6px">Every PDF on the site</h1>
+<div id="af-no" class="notice info">This page is for SkillNavora admins. <a href="login.html?role=admin&amp;next=admin-files.html">Sign in as admin</a> to see the list and open the PDFs.</div>
+<div id="af-yes" hidden>
+<p class="meta" style="max-width:75ch">Visitors cannot open these PDFs; they send a request instead (Admin panel &rsaquo; Applications, messages starting "[PDF request]"). Signed in as admin, you can open or download any of them here and share the file with the person by email or WhatsApp. {len(files)} PDFs in {len(groups)} folders.</p>
+<p style="display:flex;gap:8px;flex-wrap:wrap"><input id="af-q" type="search" placeholder="Search PDFs by name or folder" style="flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit"><a class="btn btn-primary btn-sm" href="admin.html">Back to the admin panel</a></p>
+{rows}</div></div></section>
+<script>
+(function(){{var tries=0;function isA(){{var a=null;try{{a=JSON.parse(localStorage.getItem("sn_admin")||"null")}}catch(e){{}}return !!a&&Date.now()-a.t<30*864e5}}
+function show(){{if(!isA()){{if(++tries<20)setTimeout(show,500);return}}document.getElementById("af-no").hidden=true;document.getElementById("af-yes").hidden=false}}show();
+var q=document.getElementById("af-q");q.addEventListener("input",function(){{var v=q.value.trim().toLowerCase();document.querySelectorAll(".af-l li").forEach(function(li){{li.hidden=!!v&&li.dataset.s.indexOf(v)<0}});
+document.querySelectorAll(".af-g").forEach(function(g){{g.hidden=!g.querySelector("li:not([hidden])")}})}});}})();
+</script>"""
+    page("admin-files.html", "Admin: every PDF · SkillNavora", "Admin list of every PDF on the site.", body, "admin.html", SB, noindex=True, wa=False)
+_admin_files()
 
 # ================================================================ APPLY + JOB BOARD
 EXP = [("0 – 1 year", "Student / Fresher"), ("1 – 3 years", "Early career"), ("3 – 5 years", "Mid level"), ("5 – 8 years", "Senior"), ("8 – 12 years", "Lead / Manager"), ("12+ years", "Leadership")]

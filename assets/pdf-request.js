@@ -20,6 +20,34 @@
     catch { ok[path] = false; }
     return ok[path];
   };
+  // Signed-in admins (flag set by assets/auth.js) whose one-day file pass has run out get it renewed here, using the
+  // Supabase sign-in kept in this browser, instead of the request form.
+  const isAdmin = () => { try { const a = JSON.parse(localStorage.getItem("sn_admin") || "null"); return !!a && Date.now() - a.t < 30 * 864e5; } catch { return false; } };
+  let renewed = false;
+  const renew = async () => {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i); if (!/^sb-.+-auth-token$/.test(k)) continue;
+        const t = JSON.parse(localStorage.getItem(k) || "null"); if (!t || !t.access_token) continue;
+        if (t.expires_at && t.expires_at * 1000 < Date.now()) continue;
+        const r = await fetch("/api/pdf-access", { method: "POST", headers: { authorization: "Bearer " + t.access_token } });
+        if (r.ok) { try { localStorage.setItem("sn_pass_t", String(Date.now())); } catch {} renewed = true; return true; }
+      }
+    } catch {}
+    return false;
+  };
+  const allowedAdmin = async path => {
+    if (await allowed(path)) return true;
+    if (!isAdmin()) return false;
+    for (const k in ok) delete ok[k];
+    return (await renew()) && allowed(path);
+  };
+  const adminNote = () => {
+    const d = document.createElement("div");
+    d.innerHTML = 'Admin: your sign-in needs refreshing to open PDFs. <a href="/admin.html" style="color:#fff;text-decoration:underline">Open the admin panel</a>, then try again.';
+    d.setAttribute("style", "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10001;background:#17614F;color:#fff;padding:12px 16px;border-radius:12px;font:600 14px/1.4 system-ui,sans-serif;max-width:min(92vw,480px);box-shadow:0 10px 30px rgba(0,0,0,.3)");
+    document.body.appendChild(d); setTimeout(() => d.remove(), 9000);
+  };
   const nice = s => decodeURIComponent((s || "").split("/").pop().split(/[?#]/)[0]).replace(/\.pdf$/i, "").replace(/[-_]+/g, " ").trim();
   const label = a => ((a.dataset && a.dataset.gateLabel) || a.textContent || "").replace(/\s+/g, " ").replace(/[↗⬇→]/g, "").trim().slice(0, 90);
 
@@ -86,23 +114,26 @@
     const a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
     if (a.hasAttribute("data-pdf-direct") || a.dataset.pdfOk === "1") return;
     const path = pdfOf(a.href); if (!path) return;
+    // Admins open PDFs as normal (the site's own viewer); the server checks their pass, and the reader page renews it.
+    if (isAdmin() || ok[path]) return;
     e.preventDefault(); e.stopImmediatePropagation();
     const lab = label(a);
-    allowed(path).then(yes => {
-      if (!yes) return ask(path, lab);
-      a.dataset.pdfOk = "1"; a.click(); setTimeout(() => { delete a.dataset.pdfOk; }, 0);
+    allowedAdmin(path).then(yes => {
+      if (!yes) return isAdmin() ? adminNote() : ask(path, lab);
+      // Approved visitor: the click was held for the check, so open it directly.
+      const w = a.target === "_blank" ? window.open(a.href, "_blank", "noopener") : null; if (!w) location.href = a.href;
     });
   }, true);
   window.addEventListener("auxclick", e => {
     const a = e.target.closest && e.target.closest("a[href]"); if (!a || e.button !== 1) return;
-    const path = pdfOf(a.href); if (!path || ok[path]) return;
-    e.preventDefault(); e.stopImmediatePropagation(); allowed(path).then(yes => { if (yes) window.open(a.href, "_blank", "noopener"); else ask(path, label(a)); });
+    const path = pdfOf(a.href); if (!path || ok[path] || isAdmin()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); allowedAdmin(path).then(yes => { if (yes) window.open(a.href, "_blank", "noopener"); else if (isAdmin()) adminNote(); else ask(path, label(a)); });
   }, true);
 
   // Opening the reader page for a PDF directly (a bookmark or a shared link).
   const here = READ.test(location.pathname) ? pdfOf(location.href) : "";
   if (here) {
-    const run = () => allowed(here).then(yes => { if (!yes) ask(here, nice(here), true); });
+    const run = () => allowedAdmin(here).then(yes => { if (yes) { if (renewed) location.reload(); return; } if (isAdmin()) adminNote(); else ask(here, nice(here), true); });
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
   }
   window.SNpdfRequest = { ask, isPdf: href => !!pdfOf(href) };
